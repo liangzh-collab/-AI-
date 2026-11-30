@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>夢想 × AI 未來與社會探索實驗室｜中二創新科技科</title>
+  <!-- Google Fonts: Noto Sans TC & Inter for crisp Traditional Chinese + English legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            },
+            accent: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", "Inter", system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .gauge-transition {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+    /* Custom subtle scrollbar for tables */
+    .thin-scroll::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none" aria-live="polite"></div>
+
+  <!-- Firebase Config Setup Modal (Optional override for standalone deployment) -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 border border-teal-200">課室雲端同步設定</span>
+          <h3 class="mt-1.5 text-lg font-bold text-slate-900">連接 Firebase 課室資料庫</h3>
+          <p class="mt-1 text-xs text-slate-500 leading-relaxed">
+            若環境已注入自動設定則會自動連線；如需在獨立網頁發佈（例如 GitHub Pages / Netlify），可貼上你的 Firebase Config JSON 或按「使用本機即時示範模式」。
+          </p>
+        </div>
+        <button id="btnCloseConfigModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="關閉">✕</button>
+      </div>
+      <div class="mt-4">
+        <label for="firebaseConfigInput" class="block text-xs font-semibold text-slate-700 mb-1">Firebase Config (JSON)</label>
+        <textarea id="firebaseConfigInput" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"></textarea>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <button id="btnClearCustomConfig" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">清除自訂設定</button>
+        <button id="btnSaveFirebaseConfig" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">儲存並重新連線</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No browser confirm()) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-rose-200">
+      <h3 class="text-lg font-bold text-rose-700">確認重置整班課堂數據？</h3>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        此操作會清除目前課堂工作區中的所有學生進度、夢想工作紀錄、小組討論、社會影響與造福社會方案，以及課堂反思。建議只在「正式上課前」清空示範數據。
+      </p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button id="btnCancelReset" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">取消</button>
+        <button id="btnConfirmReset" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">確認清除全部數據</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. 登入畫面 ==================== -->
+  <section id="loginView" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-indigo-50/80 via-white to-teal-50/70">
+    <!-- Top Bar -->
+    <header class="w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-indigo-600 tracking-wide">明愛粉嶺陳震夏中學 · 創新科技科</p>
+            <p class="text-sm font-bold text-slate-900">人工智能單元：夢想 × AI 未來與社會探索實驗室</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+            <span class="h-2 w-2 rounded-full bg-amber-500 animate-pulse"></span>
+            正在連接同步服務...
+          </span>
+          <button id="btnOpenConfigModal" type="button" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            雲端設定
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Login Content -->
+    <main class="mx-auto w-full max-w-6xl flex-1 flex items-center px-4 py-8 sm:px-6">
+      <div class="grid w-full grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Intro (7 cols) -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 rounded-full bg-indigo-100/80 px-3.5 py-1 text-xs font-semibold text-indigo-800">
+            <span>•</span>
+            <span>單元六：未來工作與裝備 → 單元七：社會影響與造福社會</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+            探索 <span class="text-indigo-600">AI 時代</span> 的工作變化，<br class="hidden sm:inline" />
+            設計 <span class="text-teal-600">造福社會</span> 的好點子
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+            這是一份為中學生設計的互動學習平台。你可以先拆解自己的「夢想工作」與裝備自己的方法，再交流小組看法，最後思考如何用人工智能幫助身邊的人與社會——老師會即時同步大家的進度與想法。
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="rounded-2xl bg-white p-4 border border-slate-200/90 shadow-2xs">
+              <div class="text-xs font-bold text-indigo-600">STEP 01 · 單元六</div>
+              <div class="mt-1 font-bold text-slate-900 text-sm">夢想工作 × 裝備自己</div>
+              <p class="mt-1 text-xs text-slate-500 leading-relaxed">拆解日常任務，評估 AI 影響，寫出你的裝備行動。</p>
+            </div>
+            <div class="rounded-2xl bg-white p-4 border border-slate-200/90 shadow-2xs">
+              <div class="text-xs font-bold text-teal-600">STEP 02 · 交流分享</div>
+              <div class="mt-1 font-bold text-slate-900 text-sm">低壓力小組討論</div>
+              <p class="mt-1 text-xs text-slate-500 leading-relaxed">先在組內輕鬆說出看法，不用怕長篇上台演講。</p>
+            </div>
+            <div class="rounded-2xl bg-white p-4 border border-slate-200/90 shadow-2xs">
+              <div class="text-xs font-bold text-indigo-600">STEP 03 · 單元七</div>
+              <div class="mt-1 font-bold text-slate-900 text-sm">社會影響 × 造福社會</div>
+              <p class="mt-1 text-xs text-slate-500 leading-relaxed">權衡好壞與私隱，用設計思維構思造福社會方案。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Login Card (5 cols) -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-white p-6 sm:p-7 shadow-lg border border-slate-200/90">
+            <!-- Role Switcher -->
+            <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1.5" role="tablist" aria-label="選擇登入身份">
+              <button id="tabRoleStudent" type="button" role="tab" aria-selected="true" class="rounded-xl py-2.5 text-sm font-bold bg-white text-indigo-700 shadow-xs transition">
+                我是學生
+              </button>
+              <button id="tabRoleTeacher" type="button" role="tab" aria-selected="false" class="rounded-xl py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                我是老師
+              </button>
+            </div>
+
+            <!-- Student Form -->
+            <form id="studentLoginForm" class="mt-5 space-y-4">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">學生快速登入</h2>
+                <p class="mt-0.5 text-xs text-slate-500">輸入資料即可開始，進度會即時同步至老師端。</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="stuClass" class="block text-xs font-semibold text-slate-700 mb-1">班別</label>
+                  <input id="stuClass" type="text" value="2A" maxlength="10" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                </div>
+                <div>
+                  <label for="stuSeat" class="block text-xs font-semibold text-slate-700 mb-1">學號／座號</label>
+                  <input id="stuSeat" type="text" placeholder="例如：12" maxlength="15" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                </div>
+              </div>
+
+              <div>
+                <label for="stuName" class="block text-xs font-semibold text-slate-700 mb-1">姓名</label>
+                <input id="stuName" type="text" placeholder="請輸入你的名字" maxlength="25" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+              </div>
+
+              <div>
+                <label for="stuGroup" class="block text-xs font-semibold text-slate-700 mb-1">所屬小組</label>
+                <select id="stuGroup" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                  <option value="" disabled selected>請選擇你的小組（第1組–第8組）</option>
+                  <option value="第1組">第1組</option>
+                  <option value="第2組">第2組</option>
+                  <option value="第3組">第3組</option>
+                  <option value="第4組">第4組</option>
+                  <option value="第5組">第5組</option>
+                  <option value="第6組">第6組</option>
+                  <option value="第7組">第7組</option>
+                  <option value="第8組">第8組</option>
+                </select>
+              </div>
+
+              <button type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.99] transition">
+                進入學生探索區 →
+              </button>
+            </form>
+
+            <!-- Teacher Form -->
+            <form id="teacherLoginForm" class="mt-5 space-y-4 hidden">
+              <div>
+                <h2 class="text-xl font-bold text-slate-900">老師端登入</h2>
+                <p class="mt-0.5 text-xs text-slate-500">實時查看全班進度、參與度、小組想法及匯出 CSV 評估數據。</p>
+              </div>
+
+              <div>
+                <label for="teacherPasscode" class="block text-xs font-semibold text-slate-700 mb-1">老師通行碼</label>
+                <input id="teacherPasscode" type="password" placeholder="請輸入通行碼" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                </div>
+              </div>
+
+              <button type="submit" class="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-slate-800 active:scale-[0.99] transition">
+                進入老師實時評估控制台 →
+              </button>
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-slate-200/70 bg-white py-3 text-center text-xs text-slate-400">
+      創新科技科 · 人工智能單元（人工智能與未來工作 &amp; 人工智能的社會影響）
+    </footer>
+  </section>
+
+  <!-- ==================== 2. 學生端畫面 ==================== -->
+  <section id="studentView" class="hidden min-h-screen flex-col bg-slate-50">
+    <!-- Sticky Header & Navigation -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-sm">AI</span>
+          <div>
+            <div class="text-sm font-bold text-slate-900">夢想 × AI 探索實驗室</div>
+            <div id="studentSyncHint" class="text-[11px] text-teal-700 font-medium">已同步至課堂</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="studentIdentityBadge" class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 border border-indigo-200"></span>
+          <button id="btnStudentLogout" type="button" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+            登出
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Main Tabs in Teaching Sequence -->
+      <nav class="mx-auto flex max-w-6xl gap-1 overflow-x-auto thin-scroll px-4 sm:px-6 pb-2" aria-label="學生學習分頁">
+        <button data-stu-tab="work" type="button" class="stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold bg-indigo-600 text-white transition">
+          ① 未來工作與裝備
+        </button>
+        <button data-stu-tab="discuss" type="button" class="stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          ② 小組討論與分享
+        </button>
+        <button data-stu-tab="present" type="button" class="stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          ③ Present：大聲說出你的想法
+        </button>
+        <button data-stu-tab="society" type="button" class="stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          ④ 社會影響與造福社會
+        </button>
+        <button data-stu-tab="records" type="button" class="stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          ⑤ 我的紀錄與反思
+        </button>
+      </nav>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6">
+      <!-- -------- TAB 1: 單元六 — 未來工作與裝備 -------- -->
+      <div id="stuPanel-work" class="stu-panel space-y-6">
+        <!-- Framing Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-600 to-indigo-700 p-5 sm:p-6 text-white shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1.5 max-w-3xl">
+              <span class="inline-block rounded-full bg-white/15 px-3 py-0.5 text-xs font-semibold">單元六 · 人工智能與未來工作</span>
+              <h2 class="text-xl sm:text-2xl font-bold">科技改變工作方式，而不是「一刀切」抹殺所有工作</h2>
+              <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+                從過去的工業革命到現今的人工智能，科技一直在改變我們做事的方法。評估夢想工作時，先拆開它的<strong>日常任務</strong>：哪些重複、繁瑣或高風險工序容易被自動化？哪些需要關懷、溝通、創意與判斷？
+              </p>
+            </div>
+            <div class="shrink-0 rounded-2xl bg-white/10 border border-white/20 px-4 py-3 text-xs leading-relaxed">
+              <div class="font-bold text-amber-200">兩步完成本頁：</div>
+              <div>1. 查出夢想工作風險與裝備建議</div>
+              <div>2. 寫下「我的裝備行動」並同步</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulator Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Inputs (7 cols) -->
+          <div class="lg:col-span-7 rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-5">
+            <div>
+              <label for="dreamJobInput" class="block text-sm font-bold text-slate-900">1. 輸入或點選你的「夢想工作」</label>
+              <div class="mt-2 flex flex-col sm:flex-row gap-2.5">
+                <input id="dreamJobInput" type="text" maxlength="50" placeholder="例如：遊戲設計師、護士、魚蛋檔老闆、AI 工程師" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                <button id="btnAnalyzeJob" type="button" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition shrink-0">
+                  分析風險與裝備
+                </button>
+              </div>
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span class="text-xs text-slate-400 mr-1">快捷例子：</span>
+                <button type="button" data-sample-job="護士" class="sample-job-chip rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition">護士</button>
+                <button type="button" data-sample-job="遊戲設計師" class="sample-job-chip rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition">遊戲設計師</button>
+                <button type="button" data-sample-job="銀行櫃員" class="sample-job-chip rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition">銀行櫃員</button>
+                <button type="button" data-sample-job="足球教練" class="sample-job-chip rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition">足球教練</button>
+                <button type="button" data-sample-job="資料輸入員" class="sample-job-chip rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition">資料輸入員</button>
+                <button type="button" data-sample-job="魚蛋檔老闆" class="sample-job-chip rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 transition">魚蛋檔老闆</button>
+              </div>
+            </div>
+
+            <!-- 3 Task Dimensions -->
+            <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200/80 space-y-3.5">
+              <div class="text-xs font-bold text-slate-800">2. 微調這份工作的「日常任務特點」</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="dimRepeat" class="block text-xs font-semibold text-slate-600 mb-1">任務重複程度</label>
+                  <select id="dimRepeat" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                    <option value="high">很高（多做幾次流程差不多）</option>
+                    <option value="mid" selected>中等（部分固定、部分變化）</option>
+                    <option value="low">很低（每次情境差異大）</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="dimHuman" class="block text-xs font-semibold text-slate-600 mb-1">人際互動／關懷程度</label>
+                  <select id="dimHuman" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                    <option value="high">很高（需要大量同理、溝通與照顧）</option>
+                    <option value="mid" selected>中等（部分需要與人協作）</option>
+                    <option value="low">很低（主要獨立或面對系統／物品）</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="dimCreative" class="block text-xs font-semibold text-slate-600 mb-1">創意／複雜判斷程度</label>
+                  <select id="dimCreative" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                    <option value="high">很高（常需原創構思或複雜取捨）</option>
+                    <option value="mid" selected>中等（部分環節需要判斷）</option>
+                    <option value="low">很低（多按既定規則或標準處理）</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Equipping Action Commitment (Guiding Directions, Not Direct Answers) -->
+            <div class="rounded-2xl bg-teal-50/60 p-4 border border-teal-200/80 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="equippingNoteInput" class="text-xs font-bold text-teal-900">3. 你的「裝備自己」行動（給自己多角度引導，寫出你的想法）</label>
+                <span class="text-[11px] font-semibold text-teal-700 bg-white/80 px-2 py-0.5 rounded-full border border-teal-200">8 個思考方向 · 非標準答案</span>
+              </div>
+              <p class="text-[11px] text-teal-900/80 leading-relaxed">
+                點選下方任一<strong>思考方向</strong>，查看提問角度並用自己的話寫出行動（建議各組員挑不同角度，避免重複）：
+              </p>
+              <div id="equipDirectionChips" class="flex flex-wrap gap-1.5">
+                <button type="button" data-dir-key="collab" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向A：人機協作分工</button>
+                <button type="button" data-dir-key="human" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向B：人際與臨場優勢</button>
+                <button type="button" data-dir-key="verify" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向C：判斷、責任與核實</button>
+                <button type="button" data-dir-key="growth" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向D：跨界與持續學習</button>
+                <button type="button" data-dir-key="problem" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向E：拆解模糊問題</button>
+                <button type="button" data-dir-key="trust" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向F：建立信任與口碑</button>
+                <button type="button" data-dir-key="creative" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向G：原創與生活觀察</button>
+                <button type="button" data-dir-key="ethics" class="dir-angle-chip rounded-lg bg-white hover:bg-teal-100 border border-teal-200 px-2.5 py-1 text-xs font-semibold text-teal-900 transition">方向H：私隱、道德與安全底線</button>
+              </div>
+              <div id="equipDirectionPromptBox" class="hidden rounded-xl bg-white/95 p-3 border border-teal-200/90 text-xs text-slate-700 space-y-1">
+                <div id="equipDirectionTitle" class="font-bold text-teal-900"></div>
+                <p id="equipDirectionQuestion" class="text-slate-600 leading-relaxed"></p>
+                <p id="equipDirectionStarter" class="text-[11px] text-indigo-700 font-medium"></p>
+              </div>
+              <input id="equippingNoteInput" type="text" maxlength="160" placeholder="用自己的話寫下你打算怎樣裝備自己（例如：我想在____方面……，因為……）" class="w-full rounded-xl border border-teal-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20" />
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span id="equippingSavedStatus" class="text-xs text-teal-800 font-medium">尚未儲存裝備行動</span>
+                <button id="btnSaveEquipping" type="button" class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 transition">
+                  儲存裝備行動到老師端
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Analysis Result (5 cols) -->
+          <div class="lg:col-span-5">
+            <div id="jobResultEmpty" class="h-full min-h-[340px] flex flex-col items-center justify-center rounded-2xl bg-white p-6 border border-dashed border-slate-300 text-center">
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 font-bold text-xl">?</div>
+              <h3 class="mt-3 text-base font-bold text-slate-800">尚未分析夢想工作</h3>
+              <p class="mt-1 text-xs text-slate-500 max-w-xs leading-relaxed">
+                在左邊輸入你的夢想工作（或按「護士」「遊戲設計師」等例子），再按「分析風險與裝備」，系統會顯示有依據的參考估算與計分拆解。
+              </p>
+            </div>
+
+            <div id="jobResultCard" class="hidden rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div id="resCategoryMeta" class="text-[11px] font-bold text-indigo-600"></div>
+                  <h3 id="resJobTitle" class="text-lg font-extrabold text-slate-900"></h3>
+                </div>
+                <span id="resRiskBadge" class="rounded-full px-3 py-1 text-xs font-bold"></span>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 p-3.5 border border-slate-200/80">
+                <svg class="w-36 h-20 shrink-0 overflow-visible" viewBox="0 0 180 100" aria-hidden="true">
+                  <path d="M 10 90 A 80 80 0 0 1 170 90" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" />
+                  <path id="resGaugeArc" d="M 10 90 A 80 80 0 0 1 170 90" fill="none" stroke="#4f46e5" stroke-width="14" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="gauge-transition" />
+                </svg>
+                <div class="text-right">
+                  <div class="flex items-baseline justify-end gap-1">
+                    <span id="resRiskScore" class="text-3xl font-extrabold text-indigo-600">0</span>
+                    <span class="text-xs font-bold text-slate-500">%</span>
+                  </div>
+                  <div class="text-[11px] font-semibold text-slate-500">取代參考估算</div>
+                </div>
+              </div>
+
+              <div id="resFormulaBreakdown" class="rounded-xl bg-indigo-50/70 px-3 py-2 text-[11px] font-semibold text-indigo-900 border border-indigo-100"></div>
+              <p id="resSourceNote" class="text-[11px] text-slate-500 leading-relaxed"></p>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-slate-800">任務拆解與風險依據</div>
+                <ul id="resReasonsList" class="space-y-1.5 text-xs text-slate-700"></ul>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-teal-900">裝備自己的思考切入點</div>
+                <ul id="resAnglesList" class="space-y-1.5 text-xs text-slate-700"></ul>
+              </div>
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="btnSaveJobRecord" type="button" class="flex-1 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">
+                  儲存此探索紀錄
+                </button>
+                <button id="btnCarryToDiscuss" type="button" class="flex-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition">
+                  帶去小組討論 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- TAB 2: 小組討論與分享 -------- -->
+      <div id="stuPanel-discuss" class="stu-panel hidden space-y-6">
+        <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-indigo-600">單元六 · 組內輕鬆交流</span>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">小組討論與分享區</h2>
+              <p class="text-xs text-slate-500 mt-0.5">先在組內互相分享：哪類工作較易受 AI 影響？你們打算怎樣裝備自己？</p>
+            </div>
+            <span id="discussGroupBadge" class="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800 border border-teal-200">你的小組</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-4">
+              <label for="discussJobInput" class="block text-xs font-bold text-slate-700 mb-1">討論職業／主題</label>
+              <input id="discussJobInput" type="text" maxlength="50" placeholder="例如：遊戲設計師、護士" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none" />
+            </div>
+            <div class="sm:col-span-8">
+              <label for="discussContentInput" class="block text-xs font-bold text-slate-700 mb-1">你的看法或裝備點子</label>
+              <textarea id="discussContentInput" rows="2" maxlength="350" placeholder="寫下你的觀察或裝備方法……" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <span id="discussCharCount" class="text-xs text-slate-400">0 / 350</span>
+            <button id="btnPostDiscuss" type="button" class="rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition">
+              發佈到小組牆
+            </button>
+          </div>
+        </div>
+
+        <div id="stuGroupFilterBar" class="flex flex-wrap gap-1.5"></div>
+        <div id="stuDiscussList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- -------- TAB 3: Present：大聲說出你的想法 -------- -->
+      <div id="stuPanel-present" class="stu-panel hidden space-y-6">
+        <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-900 p-5 sm:p-6 text-white shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1.5 max-w-3xl">
+              <span class="inline-block rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 px-3 py-0.5 text-xs font-bold">
+                課堂匯報專頁 · 投影友善模式
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold">Present：大聲說出你的想法</h2>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                不用緊張做長篇演講！先寫下你們認為<strong>最容易被 AI 替代的工作（例子＋工作性質）</strong>，再揀選你們的<strong>組別</strong>（或看<strong>全班總結</strong>），跟著下方<strong>三步口訣</strong>（約 45–60 秒）匯報。
+              </p>
+            </div>
+            <button id="btnToggleStuPresentFocus" type="button" class="shrink-0 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 px-4 py-2 text-xs font-bold text-white transition">
+              切換大字投影檢視
+            </button>
+          </div>
+        </div>
+
+        <!-- Student Input: Jobs Most Easily Replaced by AI (Examples + Job Nature) -->
+        <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-2xs space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">補充輸入：你們認為什麼樣的工作最容易被 AI 替代？</h3>
+              <p class="text-xs text-slate-500 mt-0.5">請寫出<strong>工作例子</strong>以及它的<strong>工作性質</strong>（例如：重複性高、規則固定、照本宣科等），提交後會即時加入下方匯報總結。</p>
+            </div>
+            <span id="presentQ1SavedStatus" class="text-xs font-semibold text-indigo-700">尚未提交此項補充</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-4">
+              <label for="presentReplacedJobInput" class="block text-xs font-bold text-slate-700 mb-1">工作例子</label>
+              <input id="presentReplacedJobInput" type="text" maxlength="60" placeholder="例如：資料輸入員、簡單客服、基本抄寫" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none" />
+            </div>
+            <div class="md:col-span-6">
+              <label for="presentReplacedNatureInput" class="block text-xs font-bold text-slate-700 mb-1">工作性質（為什麼容易被替代？）</label>
+              <input id="presentReplacedNatureInput" type="text" maxlength="140" placeholder="例如：步驟固定、重複性高、按既定規則處理資料或標準問題" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none" />
+            </div>
+            <div class="md:col-span-2 flex items-end">
+              <button id="btnSavePresentQ1" type="button" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 transition">
+                加入匯報
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group Selector Bar -->
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div id="presentGroupSelector" class="flex flex-wrap gap-1.5"></div>
+          <span id="presentActiveSummaryBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200"></span>
+        </div>
+
+        <!-- 3-Step Low-Pressure Speaking Cue Card (Step 2 simplified without "但__較難被取代") -->
+        <div class="rounded-2xl bg-amber-50/80 p-4 sm:p-5 border border-amber-200 space-y-2">
+          <div class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">45–60 秒組內接力／代表發言提示（免長篇背稿）</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
+              <span class="font-bold text-indigo-700">第 1 步（15秒 · 講觀點）：</span>
+              <span class="text-slate-700">「我們第＿組認為，最容易被 AI 替代的是……的工作。」</span>
+            </div>
+            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
+              <span class="font-bold text-teal-700">第 2 步（15秒 · 講原因／工作性質）：</span>
+              <span class="text-slate-700">「因為這類工作的性質多數是……。」</span>
+            </div>
+            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
+              <span class="font-bold text-amber-800">第 3 步（20秒 · 講行動）：</span>
+              <span class="text-slate-700">「所以『我們』可以做的是……，讓自己不被輕易替代。」</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Core Questions Summary Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Question 1 -->
+          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="inline-block rounded-full bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 text-xs font-bold">
+                核心問題 1
+              </span>
+              <h3 id="presentQ1Heading" class="mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900">
+                1. 什麼樣的工作最容易被 AI 替代？
+              </h3>
+            </div>
+            <div id="presentQ1Summary" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="inline-block rounded-full bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 text-xs font-bold">
+                核心問題 2
+              </span>
+              <h3 id="presentQ2Heading" class="mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900">
+                2. 「我們」可以做些什麼讓自己不被輕易替代？
+              </h3>
+            </div>
+            <div id="presentQ2Summary" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- TAB 4: 單元七 — 社會影響與造福社會 -------- -->
+      <div id="stuPanel-society" class="stu-panel hidden space-y-6">
+        <div class="rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-700 p-5 sm:p-6 text-white shadow-sm">
+          <span class="inline-block rounded-full bg-white/15 px-3 py-0.5 text-xs font-semibold">單元七 · 人工智能的社會影響</span>
+          <h2 class="mt-1.5 text-xl sm:text-2xl font-bold">辨識 AI 好與壞，用「設計思維」構思造福社會</h2>
+          <p class="mt-1 text-xs sm:text-sm text-teal-50 leading-relaxed max-w-3xl">
+            人工智能能協助醫療檢測、公共服務（如聊天機器人 Bonny）與環境保育，但也可能帶來依賴自滿、工作衝擊或私隱外洩風險。試試看清兩面，並用<strong>設計思維五步驟（同理 → 定義 → 構思 → 原型 → 驗證）</strong>想一個造福社會的小方案！
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Part A: Social Impact Check (5 cols) -->
+          <div class="lg:col-span-5 rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Part A：AI 社會影響正反檢視</h3>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">雙面刃</span>
+            </div>
+
+            <div>
+              <label for="socialBenefitSelect" class="block text-xs font-bold text-teal-800 mb-1">1. 一個對社會有益的例子</label>
+              <select id="socialBenefitSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-teal-500 focus:outline-none">
+                <option value="醫療影像檢測（如輔助分析掃描圖像，支援醫生更快判斷）">醫療影像檢測（輔助分析掃描圖像，支援診斷）</option>
+                <option value="政府或公共服務聊天機器人（如 Bonny 協助市民找資訊與表格）">公共服務聊天機器人（如 Bonny 協助找資訊）</option>
+                <option value="數碼精神健康檢查與支援（及早識別情緒困擾並提供協助）">數碼精神健康檢查與支援（及早關懷學生情緒）</option>
+                <option value="野生動物／環境監察（如智能相機協助保育與防範非法活動）">野生動物／環境監察（協助保育與安全）</option>
+              </select>
+              <input id="socialBenefitDetail" type="text" maxlength="120" placeholder="補充說明：它幫到誰？帶來甚麼好處？（選填）" class="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:border-teal-500 focus:bg-white focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="socialHarmSelect" class="block text-xs font-bold text-rose-800 mb-1">2. 一個潛在危害／風險</label>
+              <select id="socialHarmSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-rose-500 focus:outline-none">
+                <option value="過度依賴與自滿（直接抄 AI 答案，削弱獨立思考與解難能力）">過度依賴與自滿（削弱思考與解難能力）</option>
+                <option value="敏感資訊或私隱洩露（隨意輸入機密或個人資料，造成外洩）">敏感資訊或私隱洩露（機密／個人資料風險）</option>
+                <option value="部分工作崗位或工序受衝擊（帶來轉型壓力與不公平）">部分工作崗位或工序受衝擊（轉型與就業壓力）</option>
+                <option value="資訊偏誤或誤導（AI 輸出未必準確，盲信會出錯）">資訊偏誤或誤導（輸出未必準確，盲信會出錯）</option>
+              </select>
+              <input id="socialSafeguardInput" type="text" maxlength="120" placeholder="防範做法：我們可以怎樣小心使用？（例如：不輸入私隱、自行核對）" class="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs focus:border-rose-500 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Part B: AI for Good via Design Thinking 5 Steps (7 cols) -->
+          <div class="lg:col-span-7 rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-slate-900">Part B：「AI 造福社會」微型方案（設計思維五步驟）</h3>
+              <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 border border-indigo-200">同理 → 定義 → 構思 → 原型 → 驗證</span>
+            </div>
+
+            <!-- Quick Topic Chips -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs text-slate-400">靈感主題：</span>
+              <button type="button" data-aigood-preset="elderly" class="aigood-preset-btn rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1 text-xs font-semibold text-teal-800 transition">長者用手機／防騙助手</button>
+              <button type="button" data-aigood-preset="study" class="aigood-preset-btn rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-800 transition">中二溫習小幫手（引導不代做）</button>
+              <button type="button" data-aigood-preset="eco" class="aigood-preset-btn rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 transition">校園垃圾分類辨識提醒</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+                <label for="dtEmpathise" class="block text-xs font-bold text-indigo-700">① 同理 &amp; ② 定義（誰遇到甚麼問題？）</label>
+                <textarea id="dtEmpathise" rows="2" maxlength="160" placeholder="例：部分長者看不清複雜介面或擔心騙案，需要簡單清楚的提醒……" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-2 text-xs focus:border-indigo-500 focus:outline-none"></textarea>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+                <label for="dtIdeate" class="block text-xs font-bold text-teal-700">③ 構思（AI 怎樣幫忙解決？）</label>
+                <textarea id="dtIdeate" rows="2" maxlength="160" placeholder="例：用廣東話語音解釋可疑訊息，並用大字體提示風險……" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-2 text-xs focus:border-teal-500 focus:outline-none"></textarea>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+                <label for="dtPrototype" class="block text-xs font-bold text-purple-700">④ 原型（方案雛形與私隱考量）</label>
+                <textarea id="dtPrototype" rows="2" maxlength="160" placeholder="例：做一個簡單對話原型，提醒用戶不要輸入身份證或銀行密碼……" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-2 text-xs focus:border-purple-500 focus:outline-none"></textarea>
+              </div>
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+                <label for="dtTest" class="block text-xs font-bold text-amber-700">⑤ 驗證（怎樣測試它是否可行？）</label>
+                <textarea id="dtTest" rows="2" maxlength="160" placeholder="例：請組員或家人試用 5 個情境，看看回覆是否清楚準確……" class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white p-2 text-xs focus:border-amber-500 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span id="societySavedStatus" class="text-xs font-medium text-slate-500">尚未提交「社會影響與造福社會」卡片</span>
+              <button id="btnSaveSocietyCard" type="button" class="rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-700 transition">
+                儲存並同步到老師端
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- TAB 4: Present：大聲說出你的想法 -------- -->
+      <div id="stuPanel-present" class="stu-panel hidden space-y-6">
+        <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-900 p-5 sm:p-6 text-white shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1.5 max-w-3xl">
+              <span class="inline-block rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 px-3 py-0.5 text-xs font-bold">
+                課堂匯報專頁 · 投影友善模式
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold">Present：大聲說出你的想法</h2>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                不用緊張做長篇演講！揀選你們的<strong>組別</strong>（或看<strong>全班總結</strong>），跟著下方<strong>三步口訣</strong>（約 45–60 秒），清楚回應老師的兩條核心問題。
+              </p>
+            </div>
+            <button id="btnToggleStuPresentFocus" type="button" class="shrink-0 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 px-4 py-2 text-xs font-bold text-white transition">
+              切換大字投影檢視
+            </button>
+          </div>
+        </div>
+
+        <!-- Group Selector Bar -->
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div id="presentGroupSelector" class="flex flex-wrap gap-1.5"></div>
+          <span id="presentActiveSummaryBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200"></span>
+        </div>
+
+        <!-- 3-Step Low-Pressure Speaking Cue Card -->
+        <div class="rounded-2xl bg-amber-50/80 p-4 sm:p-5 border border-amber-200 space-y-2">
+          <div class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">45–60 秒組內接力／代表發言提示（免長篇背稿）</div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
+              <span class="font-bold text-indigo-700">第 1 步（15秒 · 講觀點）：</span>
+              <span class="text-slate-700">「我們第＿組認為，最容易被 AI 替代的是……的工作。」</span>
+            </div>
+            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
+              <span class="font-bold text-teal-700">第 2 步（15秒 · 講原因／例子）：</span>
+              <span class="text-slate-700">「因為這類工作多數是……，但____較難被取代。」</span>
+            </div>
+            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
+              <span class="font-bold text-amber-800">第 3 步（20秒 · 講行動）：</span>
+              <span class="text-slate-700">「所以『我們』可以做的是……，讓自己不被輕易替代。」</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Core Questions Summary Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Question 1 -->
+          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="inline-block rounded-full bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 text-xs font-bold">
+                核心問題 1
+              </span>
+              <h3 id="presentQ1Heading" class="mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900">
+                1. 什麼樣的工作最容易被 AI 替代？
+              </h3>
+            </div>
+            <div id="presentQ1Summary" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+            <div class="border-b border-slate-100 pb-3">
+              <span class="inline-block rounded-full bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 text-xs font-bold">
+                核心問題 2
+              </span>
+              <h3 id="presentQ2Heading" class="mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900">
+                2. 「我們」可以做些什麼讓自己不被輕易替代？
+              </h3>
+            </div>
+            <div id="presentQ2Summary" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- -------- TAB 5: 我的紀錄與課堂反思 -------- -->
+      <div id="stuPanel-records" class="stu-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Saved Dream Job Records (5 cols) -->
+          <div class="lg:col-span-5 rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4 h-fit">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">我的夢想工作探索紀錄</h2>
+              <p class="text-xs text-slate-500 mt-0.5">你在「① 未來工作與裝備」儲存的職業分析會顯示在這裡。</p>
+            </div>
+            <div id="mySavedJobsList" class="space-y-3"></div>
+          </div>
+
+          <!-- Reflection & 2 Quick Self-Check Questions (7 cols) -->
+          <div class="lg:col-span-7 rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">課堂反思與快速自檢</h2>
+              <p class="text-xs text-slate-500 mt-0.5">寫出你的發現與行動，方便配合工作紙整理學習成果。</p>
+            </div>
+
+            <div>
+              <label for="reflectionTextInput" class="block text-xs font-bold text-slate-800 mb-1">今天我發現……我打算……</label>
+              <textarea id="reflectionTextInput" rows="4" maxlength="600" placeholder="例：我發現科技會改變工作任務，但不會瞬間抹殺所有工作；用 AI 時也要注意私隱和思考。我打算……" class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
+            </div>
+
+            <!-- 2 Quick Self-Check Questions (1 light industrial revolution/tech evolution + 1 core takeaway) -->
+            <div class="rounded-xl bg-slate-50 p-4 border border-slate-200/80 space-y-3">
+              <div class="text-xs font-bold text-slate-800">快速自檢（2 題）</div>
+              <div>
+                <label for="qIndustrialRev" class="block text-xs font-semibold text-slate-700 mb-1">Q1（科技演變）：哪一次工業革命引入了電腦、互聯網及軟件系統管理流程？</label>
+                <select id="qIndustrialRev" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:border-indigo-500 focus:outline-none">
+                  <option value="">— 請選擇 —</option>
+                  <option value="第一次工業革命">第一次工業革命（蒸汽機與機械化）</option>
+                  <option value="第二次工業革命">第二次工業革命（電力與大量生產）</option>
+                  <option value="第三次工業革命">第三次工業革命（電腦、互聯網與軟件）</option>
+                  <option value="第四次工業革命">第四次工業革命（AI、機器人與物聯網結合）</option>
+                </select>
+              </div>
+              <div>
+                <label for="qCoreTakeaway" class="block text-xs font-semibold text-slate-700 mb-1">Q2（核心要點）：面對 AI，怎樣做才算負責任又具競爭力？</label>
+                <select id="qCoreTakeaway" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:border-indigo-500 focus:outline-none">
+                  <option value="">— 請選擇 —</option>
+                  <option value="持續學習、善用工具並守住私隱與判斷力">持續學習、善用工具，並守住私隱與獨立判斷力</option>
+                  <option value="完全依賴 AI 代做所有功課與決定">完全依賴 AI 代做所有功課與決定</option>
+                  <option value="拒絕接觸任何新科技">拒絕接觸任何新科技</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span id="reflectionSavedStatus" class="text-xs font-medium text-slate-500">尚未提交課堂反思</span>
+              <button id="btnSaveReflection" type="button" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition">
+                提交課堂反思
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== 3. 老師端實時評估控制台 ==================== -->
+  <section id="teacherView" class="hidden min-h-screen flex-col bg-slate-100">
+    <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-900 text-white">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500 text-slate-950 font-extrabold text-xs">TEA</span>
+          <div>
+            <div class="text-sm font-bold">老師端 · 2A 實時進度與評估控制台</div>
+            <div id="teacherSyncBadge" class="text-[11px] text-teal-300 font-medium">正在等待即時數據...</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="hidden sm:inline-block rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-300 border border-slate-700">
+            目標人數：37 人
+          </span>
+          <button id="btnTeacherLogout" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700">
+            登出
+          </button>
+        </div>
+      </div>
+
+      <nav class="mx-auto flex max-w-7xl gap-1 overflow-x-auto thin-scroll px-4 sm:px-6 pb-2" aria-label="老師端分頁">
+        <button data-tea-tab="overview" type="button" class="tea-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold bg-teal-500 text-slate-950 transition">
+          ① 實時概覽
+        </button>
+        <button data-tea-tab="students" type="button" class="tea-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+          ② 逐一學生進度與評估
+        </button>
+        <button data-tea-tab="ideas" type="button" class="tea-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+          ③ 小組討論與造福社會牆
+        </button>
+        <button data-tea-tab="presentStage" type="button" class="tea-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+          ④ Present 匯報總結台
+        </button>
+        <button data-tea-tab="export" type="button" class="tea-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+          ⑤ 匯出 CSV 與課堂管理
+        </button>
+      </nav>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 space-y-6">
+      <!-- Teacher Tab 1: Overview -->
+      <div id="teaPanel-overview" class="tea-panel space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">已登入學生</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpiStudents" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+              <span class="text-xs text-slate-400">/ 37</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">已完成夢想工作／裝備</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpiWorkDone" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0</span>
+              <span class="text-xs text-slate-400">人</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">小組討論發言</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpiPosts" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+              <span class="text-xs text-slate-400">則</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">造福社會方案</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpiSocietyDone" class="text-2xl sm:text-3xl font-extrabold text-teal-700">0</span>
+              <span class="text-xs text-slate-400">份</span>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs">
+            <div class="text-xs font-semibold text-slate-500">課堂反思與自檢</div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="kpiReflections" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+              <span class="text-xs text-slate-400">人</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group Progress Bars -->
+        <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs">
+          <h3 class="text-base font-bold text-slate-900">第1組–第8組 實時參與概況</h3>
+          <p class="text-xs text-slate-500 mt-0.5">方便觀課時快速掌握哪一組較活躍、哪一組需要巡堂提醒。</p>
+          <div id="teacherGroupBars" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+      </div>
+
+      <!-- Teacher Tab 2: Student Progress Table -->
+      <div id="teaPanel-students" class="tea-panel hidden space-y-4">
+        <div class="rounded-2xl bg-white p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="teaStudentGroupFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800">
+              <option value="ALL">全部組別（第1–8組）</option>
+              <option value="第1組">第1組</option><option value="第2組">第2組</option>
+              <option value="第3組">第3組</option><option value="第4組">第4組</option>
+              <option value="第5組">第5組</option><option value="第6組">第6組</option>
+              <option value="第7組">第7組</option><option value="第8組">第8組</option>
+            </select>
+            <input id="teaStudentSearch" type="text" placeholder="搜尋學號或姓名..." class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div class="text-xs text-slate-500">
+            投入指數（0–100）按「查夢想工作(25)＋裝備行動(20)＋小組發言(20)＋社會影響/造福社會(20)＋反思自檢(15)」計算。
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="overflow-x-auto thin-scroll">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 font-bold">
+                <tr>
+                  <th class="px-4 py-3">班別／座號</th>
+                  <th class="px-4 py-3">姓名</th>
+                  <th class="px-4 py-3">組別</th>
+                  <th class="px-4 py-3">目前進度</th>
+                  <th class="px-4 py-3">夢想工作與裝備</th>
+                  <th class="px-4 py-3">社會影響／造福社會</th>
+                  <th class="px-4 py-3">反思／自檢</th>
+                  <th class="px-4 py-3 text-right">投入指數</th>
+                </tr>
+              </thead>
+              <tbody id="teaStudentTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Tab 3: Group Discussion & AI for Good Wall -->
+      <div id="teaPanel-ideas" class="tea-panel hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="teaIdeasGroupFilters" class="flex flex-wrap gap-1.5"></div>
+          <span class="text-xs text-slate-500">觀課小貼士：可直接在「造福社會方案」中挑 1–2 個具創意或關懷長者／校園的點子作全班點評。</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-2xs space-y-3">
+            <h3 class="text-base font-bold text-slate-900">小組討論與裝備分享牆</h3>
+            <div id="teaDiscussionFeed" class="space-y-3 max-h-[540px] overflow-y-auto thin-scroll pr-1"></div>
+          </div>
+
+          <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-2xs space-y-3">
+            <h3 class="text-base font-bold text-teal-900">「AI 造福社會」微型方案精選</h3>
+            <div id="teaAiForGoodFeed" class="space-y-3 max-h-[540px] overflow-y-auto thin-scroll pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Tab 4: Present Summary Stage for Class Projection -->
+      <div id="teaPanel-presentStage" class="tea-panel hidden space-y-5">
+        <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold text-teal-700 uppercase">全班觀點彙整 · 方便各組看著 Present</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-0.5">Present：大聲說出你的想法（老師投影版）</h3>
+          </div>
+          <div id="teaPresentGroupSelector" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-3">
+            <h4 class="text-base sm:text-lg font-extrabold text-rose-800">1. 什麼樣的工作最容易被 AI 替代？</h4>
+            <div id="teaPresentQ1Box" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-3">
+            <h4 class="text-base sm:text-lg font-extrabold text-teal-800">2. 「我們」可以做些什麼讓自己不被輕易替代？</h4>
+            <div id="teaPresentQ2Box" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Tab 5: Export & Session Management -->
+      <div id="teaPanel-export" class="tea-panel hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white p-6 border border-slate-200 shadow-2xs space-y-3">
+          <h3 class="text-base font-bold text-slate-900">匯出全班評估與學習成果（CSV）</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            匯出 UTF-8 編碼的 CSV 檔案，可用 Microsoft Excel 或 Google Sheets 直接開啟，包含每位學生的班別、座號、姓名、組別、夢想工作、風險參考分、裝備行動、社會影響與造福社會方案、自檢答案、反思及投入指數。
+          </p>
+          <button id="btnExportCsv" type="button" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 transition">
+            下載 CSV 評估報表
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-white p-6 border border-rose-200 shadow-2xs space-y-3">
+          <h3 class="text-base font-bold text-rose-700">重置課堂數據（觀課前準備）</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            若曾作測試或示範，可在正式上課前清除所有學生紀錄，讓 2A 全班以乾淨狀態開始。
+          </p>
+          <button id="btnOpenResetModal" type="button" class="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-rose-700 transition">
+            清除全班課堂數據
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== MAIN APPLICATION MODULE (Firebase + Fallback Sync) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      collection,
+      onSnapshot,
+      getDocs,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------- 1. Configuration & Real-Time Sync Layer ----------
+    const CUSTOM_CONFIG_STORAGE_KEY = "HK_S2_IT_AI_LAB_FIREBASE_CONFIG_V1";
+    const FALLBACK_STORAGE_KEY = "HK_S2_IT_AI_LAB_FALLBACK_STATE_V1";
+    const TEACHER_PASSCODE = "teacher2026";
+    const GROUPS = ["第1組", "第2組", "第3組", "第4組", "第5組", "第6組", "第7組", "第8組"];
+
+    const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "hk-s2-it-ai-lab-2a";
+
+    function resolveFirebaseConfig() {
+      // Priority 0: Shareable config encoded in URL hash (#cfg=...) or query (?cfg=...)
+      try {
+        const hashStr = window.location.hash || "";
+        const searchParams = new URLSearchParams(window.location.search || "");
+        const rawEncoded = hashStr.startsWith("#cfg=")
+          ? decodeURIComponent(hashStr.slice(5))
+          : (searchParams.get("cfg") || "");
+        if (rawEncoded) {
+          const decodedJson = decodeURIComponent(escape(atob(rawEncoded)));
+          const parsedUrlCfg = JSON.parse(decodedJson);
+          if (parsedUrlCfg && parsedUrlCfg.apiKey && parsedUrlCfg.projectId) {
+            return parsedUrlCfg;
+          }
+        }
+      } catch (err) {
+        console.warn("Invalid URL cfg parameter:", err);
+      }
+
+      // Priority 1: Injected environment config
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try {
+          return typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (err) {
+          console.warn("Invalid injected __firebase_config:", err);
+        }
+      }
+      // Priority 2: User-saved config in session/window memory or URL/local fallback
+      try {
+        const saved = window.name && window.name.startsWith("FB_CFG:")
+          ? JSON.parse(window.name.slice(7))
+          : null;
+        if (saved && saved.apiKey && saved.projectId) return saved;
+      } catch (_) {}
+
+      return null;
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudConnected = false;
+    let unsubscribeStudents = null;
+    let unsubscribePosts = null;
+
+    // Fallback in-memory + BroadcastChannel / window.name sync if no Firebase config is present
+    const fallbackChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(appId + "_channel") : null;
+    let fallbackState = {
+      students: {},
+      posts: []
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const styleMap = {
+        success: "bg-teal-900 text-teal-50 border-teal-700",
+        error: "bg-rose-900 text-rose-50 border-rose-700",
+        info: "bg-slate-900 text-slate-50 border-slate-700"
+      };
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-2.5 text-xs font-semibold shadow-lg transition ${styleMap[type] || styleMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function updateSyncBadges(connected, label) {
+      const badge = document.getElementById("syncStatusBadge");
+      const stuHint = document.getElementById("studentSyncHint");
+      const teaBadge = document.getElementById("teacherSyncBadge");
+      if (badge) {
+        badge.className = connected
+          ? "inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800 border border-teal-200"
+          : "inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200";
+        badge.innerHTML = `<span class="h-2 w-2 rounded-full ${connected ? "bg-teal-500" : "bg-amber-500"}"></span>${escapeHtml(label)}`;
+      }
+      if (stuHint) {
+        stuHint.textContent = connected ? "已連線雲端即時同步" : "本機即時同步模式";
+      }
+      if (teaBadge) {
+        teaBadge.textContent = connected ? "雲端實時同步已啟用" : "本機示範即時同步已啟用";
+      }
+    }
+
+    function getStudentsCollectionRef() {
+      return collection(db, "artifacts", appId, "public", "data", "students");
+    }
+
+    function getPostsCollectionRef() {
+      return collection(db, "artifacts", appId, "public", "data", "posts");
+    }
+
+    function applyFallbackDataToState() {
+      state.allStudentsMap.clear();
+      Object.entries(fallbackState.students || {}).forEach(([key, val]) => {
+        if (val && typeof val === "object") {
+          state.allStudentsMap.set(key, { id: key, ...val });
+        }
+      });
+      state.allPosts = Array.isArray(fallbackState.posts)
+        ? [...fallbackState.posts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        : [];
+      renderStudentDiscussionFeed();
+      renderPresentViews();
+      renderAllTeacherViews();
+    }
+
+    async function initRealtimeBackend() {
+      if (typeof unsubscribeStudents === "function") {
+        unsubscribeStudents();
+        unsubscribeStudents = null;
+      }
+      if (typeof unsubscribePosts === "function") {
+        unsubscribePosts();
+        unsubscribePosts = null;
+      }
+
+      loadFallbackState();
+      const firebaseConfig = resolveFirebaseConfig();
+
+      if (firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId) {
+        try {
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          currentUser = auth.currentUser;
+          isCloudConnected = true;
+          updateSyncBadges(true, "雲端實時同步中");
+
+          unsubscribeStudents = onSnapshot(
+            getStudentsCollectionRef(),
+            (snap) => {
+              state.allStudentsMap.clear();
+              snap.forEach((docSnap) => {
+                state.allStudentsMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+              });
+              renderPresentViews();
+              renderAllTeacherViews();
+            },
+            (err) => {
+              console.warn("Firestore students listener error:", err);
+            }
+          );
+
+          unsubscribePosts = onSnapshot(
+            getPostsCollectionRef(),
+            (snap) => {
+              const list = [];
+              snap.forEach((docSnap) => {
+                list.push({ id: docSnap.id, ...docSnap.data() });
+              });
+              state.allPosts = list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              renderStudentDiscussionFeed();
+              renderPresentViews();
+              renderAllTeacherViews();
+            },
+            (err) => {
+              console.warn("Firestore posts listener error:", err);
+            }
+          );
+          return;
+        } catch (err) {
+          console.warn("Firebase init failed, falling back to local/cross-tab sync:", err);
+        }
+      }
+
+      isCloudConnected = false;
+      updateSyncBadges(false, "本機即時同步模式");
+      if (fallbackChannel) {
+        fallbackChannel.onmessage = (event) => {
+          if (event.data && event.data.type === "SYNC" && event.data.payload) {
+            fallbackState = {
+              students: event.data.payload.students || {},
+              posts: Array.isArray(event.data.payload.posts) ? event.data.payload.posts : []
+            };
+            applyFallbackDataToState();
+          }
+        };
+      }
+      applyFallbackDataToState();
+    }
+
+    function loadFallbackState() {
+      try {
+        if (window.name && window.name.includes("STATE_JSON:")) {
+          const idx = window.name.indexOf("STATE_JSON:");
+          const raw = window.name.slice(idx + 11);
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            fallbackState = {
+              students: parsed.students || {},
+              posts: Array.isArray(parsed.posts) ? parsed.posts : []
+            };
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveFallbackState() {
+      try {
+        const prefix = window.name && window.name.startsWith("FB_CFG:")
+          ? window.name.slice(0, window.name.indexOf("|STATE_JSON:") > -1 ? window.name.indexOf("|STATE_JSON:") : undefined)
+          : "";
+        window.name = `${prefix}|STATE_JSON:${JSON.stringify(fallbackState)}`;
+      } catch (_) {}
+      if (fallbackChannel) {
+        fallbackChannel.postMessage({ type: "SYNC", payload: fallbackState });
+      }
+      renderAllTeacherViews();
+      renderStudentRecordsAndFeed();
+    }
+
+    // Application local session state
+    const state = {
+      role: null, // 'student' | 'teacher'
+      student: {
+        className: "2A",
+        seat: "",
+        name: "",
+        group: "",
+        studentKey: "",
+        currentStep: "登入中",
+        work: null, // { job, score, level, reasons, advice, equipNote, updatedAt }
+        society: null, // { benefit, benefitDetail, harm, safeguard, dtEmpathise, dtIdeate, dtPrototype, dtTest, updatedAt }
+        reflection: null, // { text, qIndustrial, qCore, updatedAt }
+        postCount: 0,
+        savedJobs: []
+      },
+      allStudentsMap: new Map(),
+      allPosts: [],
+      selectedStuGroupFilter: "ALL",
+      selectedPresentGroup: "ALL",
+      stuPresentLargeMode: false,
+      selectedTeaGroupFilter: "ALL",
+      selectedTeaIdeasGroupFilter: "ALL"
+    };
+
+    // ---------- 4. Evidence-Based Dream Job Automation % & Task Breakdown ----------
+    // Grounded in published labor/automation research themes (e.g., World Economic Forum Future of Jobs
+    // & occupational task-content studies): routine/codifiable/repetitive tasks face higher automation
+    // exposure, whereas unstructured physical environments, interpersonal care/empathy, and high-stakes
+    // judgment/creativity show lower immediate full-job replacement.
+    // All percentages are structured classroom estimation references, NOT deterministic predictions.
+    const JOB_PROFILES = [
+      {
+        keywords: ["資料輸入", "打字", "錄入", "文員", "校對", "抄寫"],
+        category: "文書與數據處理類（高規則化任務佔比高）",
+        baselineRange: "72%–86% 參考區間",
+        sourceNote: "參考 WEF《Future of Jobs》及職業任務研究：高度重複、依固定格式處理數據與文字校對的工序，自動化與 AI 輔助覆蓋率較高。",
+        baseScore: 78,
+        highTask: "大量重複性的數據錄入、格式整理與規則校對，步驟明確且標準化程度高。",
+        humanTask: "涉及跨部門協調、特殊例外判斷或真人信任溝通的環節相對較少。",
+        guidingAngles: [
+          "【人機協作切入】如果 AI 幫你完成 70% 的初步整理與核對，你會把時間花在檢查哪類錯誤或做什麼分析？",
+          "【提升不可替代性】在這個崗位上，哪一項判斷或溝通是系統無法替你拍板的？"
+        ]
+      },
+      {
+        keywords: ["銀行櫃員", "收銀", "出納", "票務", "客服"],
+        category: "櫃台服務與標準流程類",
+        baselineRange: "58%–74% 參考區間",
+        sourceNote: "參考零售與金融服務自動化趨勢：標準查詢、固定流程交易與常見問答逐步由自助機、網上系統或 AI 客服分擔。",
+        baseScore: 66,
+        highTask: "標準查詢、固定步驟交易或重複性回覆，流程清晰、易於自動化。",
+        humanTask: "遇到情緒激動、長者操作困難或複雜個案時，真人的耐心倾聽與靈活處理仍不可少。",
+        guidingAngles: [
+          "【人際溫度切入】當顧客遇到突發狀況或不懂使用自助機時，你打算怎樣用溝通與耐心幫到他們？",
+          "【技能升級切入】你會學習哪一種數碼工具或專業知識，去處理較複雜的服務問題？"
+        ]
+      },
+      {
+        keywords: ["護士", "護理", "醫生", "社工", "輔導", "心理"],
+        category: "醫療照護與人本支援類",
+        baselineRange: "18%–34% 參考區間",
+        sourceNote: "參考勞動市場與醫療 AI 研究：病歷整理與影像輔助可提升效率，但臨床判斷、實體照護與情感同理仍高度依賴人類。",
+        baseScore: 25,
+        highTask: "病歷文書整理、常規數據記錄或初步篩查輔助，可由系統分擔部分行政工作。",
+        humanTask: "觀察病人細微變化、安撫焦慮情緒、突發狀況應變及生命倫理抉擇需由人類承擔。",
+        guidingAngles: [
+          "【關懷與判斷切入】AI 可以幫你整理資料，但面對真實病患或受助者時，你認為哪種態度最關鍵？",
+          "【專業與責任切入】在涉及健康與安全的決定上，為什麼人類必須負最終責任？"
+        ]
+      },
+      {
+        keywords: ["遊戲設計", "設計師", "創作", "漫畫", "動畫", "導演", "音樂", "美術"],
+        category: "創意設計與內容創作類",
+        baselineRange: "36%–56% 參考區間",
+        sourceNote: "參考生成式 AI 對創意產業影響分析：草圖生成、素材變化與初稿產出自動化程度上升，但原創構思、敘事與審美決策仍由創作者主導。",
+        baseScore: 45,
+        highTask: "生成概念草圖、素材變化或初步文案／測試數據，AI 可加快前期探索速度。",
+        humanTask: "整體故事節奏、玩家／觀眾情感體驗、文化共鳴與最終創意取捨仍需要人的眼光。",
+        guidingAngles: [
+          "【創作主導切入】你打算用 AI 幫你做「草圖／靈感」，還是讓它替你做決定？兩者有什麼分別？",
+          "【獨特視角切入】你會從自己的生活經驗、香港文化或什麼題材中，培養屬於自己的創意？"
+        ]
+      },
+      {
+        keywords: ["教練", "老師", "教師", "體育", "健身", "導師"],
+        category: "教育培訓與現場指導類",
+        baselineRange: "20%–36% 參考區間",
+        sourceNote: "參考教育科技與技能需求研究：教材檢索與數據統計可獲 AI 支援，但因材施教、現場安全與師生／師徒激勵仍以人為核心。",
+        baseScore: 27,
+        highTask: "練習題目整理、動作或學習數據統計等重複性支援工作，可由數碼工具協助。",
+        humanTask: "觀察學生／學員狀態、在遇到瓶頸時給予鼓勵、維持現場秩序與安全需靠真人互動。",
+        guidingAngles: [
+          "【因材施教切入】每個人學習或訓練的弱點不同，你會怎樣觀察別人的需要並給予合適鼓勵？",
+          "【善用工具切入】你會用什麼數碼工具輔助教學或訓練，同時保留面對面的互動？"
+        ]
+      },
+      {
+        keywords: ["魚蛋檔", "小販", "餐飲", "廚師", "店主", "老闆", "烘焙"],
+        category: "本地營運與實體服務類",
+        baselineRange: "30%–48% 參考區間",
+        sourceNote: "參考中小企數碼化與實體服務研究：點餐、帳目與庫存可受惠於科技工具，但實體環境應變、口味把關與街坊互動具韌性。",
+        baseScore: 38,
+        highTask: "點餐記錄、帳目計算、庫存統計與宣傳文案草擬，可利用科技工具提升效率。",
+        humanTask: "食材與火候微調、檔口突發狀況處理、街坊人情味與經營策略仍靠店主把關。",
+        guidingAngles: [
+          "【經營與效率切入】在日常營運中，哪些繁瑣帳目或宣傳可以善用工具省時，哪些必須親自把關？",
+          "【特色與連結切入】你打算靠什麼特色、人情味或創意吸引並留住客人？"
+        ]
+      },
+      {
+        keywords: ["ai", "人工智能", "工程師", "程式", "數據科學", "機器學習", "軟件"],
+        category: "科技開發與系統設計類",
+        baselineRange: "28%–44% 參考區間",
+        sourceNote: "參考軟件與 AI 工程發展趨勢：基礎程式碼生成與除錯輔助普及，但問題定義、系統架構、資料安全與倫理設計仍需工程師。",
+        baseScore: 35,
+        highTask: "基礎程式碼片段撰寫、測試案例生成與常見語法除錯，可由 AI 編程助手加速。",
+        humanTask: "釐清真實需求、設計穩健架構、排查複雜系統故障及把關偏見與私隱仍需人類。",
+        guidingAngles: [
+          "【系統思維切入】當 AI 能寫出基礎程式時，工程師更需要懂什麼「更深層」的能力？",
+          "【安全與責任切入】在設計 AI 系統時，你會如何避免偏見、錯誤或私隱外洩？"
+        ]
+      }
+    ];
+
+    function analyzeDreamJob(jobRaw, repeatVal, humanVal, creativeVal) {
+      const job = jobRaw.trim() || "未命名夢想工作";
+      const lower = job.toLowerCase();
+      const matched = JOB_PROFILES.find((p) => p.keywords.some((kw) => lower.includes(kw.toLowerCase())));
+
+      const baseScore = matched ? matched.baseScore : 48;
+      const category = matched ? matched.category : "一般綜合職業類別（未配對特定關鍵字，採用中性基準 48%）";
+      const baselineRange = matched ? matched.baselineRange : "40%–60% 參考區間";
+      const sourceNote = matched
+        ? matched.sourceNote
+        : "參考 WEF《Future of Jobs》任務拆解邏輯：以中性基準 48% 為起點，再按你對該工作「重複性、人際關懷、創意／判斷」的觀察作加減調整。";
+
+      const repeatDelta = repeatVal === "high" ? 14 : repeatVal === "low" ? -14 : 0;
+      const humanDelta = humanVal === "high" ? -16 : humanVal === "low" ? 12 : 0;
+      const creativeDelta = creativeVal === "high" ? -14 : creativeVal === "low" ? 12 : 0;
+
+      const rawScore = baseScore + repeatDelta + humanDelta + creativeDelta;
+      const score = Math.max(10, Math.min(92, rawScore));
+
+      let level = "中等轉變影響（人機協作空間大）";
+      let badgeClass = "bg-amber-100 text-amber-800 border border-amber-200";
+      let strokeColor = "#d97706";
+
+      if (score >= 65) {
+        level = "較高自動化影響（部分工序轉型快）";
+        badgeClass = "bg-rose-100 text-rose-800 border border-rose-200";
+        strokeColor = "#e11d48";
+      } else if (score <= 38) {
+        level = "相對較低取代風險（高度依賴人類特質）";
+        badgeClass = "bg-teal-100 text-teal-800 border border-teal-200";
+        strokeColor = "#0d9488";
+      }
+
+      const fmtDelta = (n) => (n > 0 ? `+${n}` : String(n));
+      const formulaBreakdown = `基準 ${baseScore}% ｜ 重複度 ${fmtDelta(repeatDelta)}% ｜ 人際關懷 ${fmtDelta(humanDelta)}% ｜ 創意判斷 ${fmtDelta(creativeDelta)}% → 最終參考 ${score}%（${baselineRange}）`;
+
+      const reasons = [];
+      if (matched) {
+        reasons.push(matched.highTask);
+        reasons.push(matched.humanTask);
+      } else {
+        reasons.push("這份工作包含不同日常任務：規則明確、重複性高的步驟較易由科技或 AI 輔助。");
+        reasons.push("需要現場應變、人際互動或獨特判斷的環節，短期內仍需要人類參與。");
+      }
+      reasons.push(
+        `你的日常觀察：重複程度「${labelRepeat(repeatVal)}」、人際關懷「${labelHuman(humanVal)}」、創意／判斷「${labelCreative(creativeVal)}」。`
+      );
+
+      const guidingAngles = matched
+        ? [...matched.guidingAngles]
+        : [
+            "【人機協作切入】這份工作裡，哪一類重複或資料整理可以交給 AI 加速，省下時間做更有價值的事？",
+            "【核心優勢切入】你打算鍛鍊哪一種溝通、解難或臨場應變能力，讓自己不容易被替代？"
+          ];
+
+      return {
+        job,
+        score,
+        level,
+        badgeClass,
+        strokeColor,
+        category,
+        baselineRange,
+        sourceNote,
+        formulaBreakdown,
+        reasons,
+        guidingAngles,
+        repeatVal,
+        humanVal,
+        creativeVal
+      };
+    }
+
+    function labelRepeat(v) {
+      return v === "high" ? "很高" : v === "low" ? "很低" : "中等";
+    }
+    function labelHuman(v) {
+      return v === "high" ? "很多" : v === "low" ? "很少" : "中等";
+    }
+    function labelCreative(v) {
+      return v === "high" ? "很多" : v === "low" ? "很少" : "中等";
+    }
+
+    function triggerJobAnalysis() {
+      const jobInputEl = document.getElementById("dreamJobInput");
+      const jobVal = jobInputEl ? jobInputEl.value.trim() : "";
+      if (!jobVal) {
+        showToast("請先輸入或點選一項夢想工作", "error");
+        return;
+      }
+      const repeatVal = document.getElementById("dimRepeat")?.value || "mid";
+      const humanVal = document.getElementById("dimHuman")?.value || "mid";
+      const creativeVal = document.getElementById("dimCreative")?.value || "mid";
+      const result = analyzeDreamJob(jobVal, repeatVal, humanVal, creativeVal);
+      renderJobResult(result);
+
+      if (state.role === "student" && state.student.studentKey) {
+        const prevEquip = state.student.work?.equipNote || "";
+        state.student.work = {
+          job: result.job,
+          score: result.score,
+          level: result.level,
+          reasons: result.reasons,
+          advice: result.guidingAngles,
+          formulaBreakdown: result.formulaBreakdown,
+          equipNote: prevEquip,
+          updatedAt: Date.now()
+        };
+        persistStudentProgress("① 已分析夢想工作");
+      }
+    }
+
+    function renderJobResult(result) {
+      document.getElementById("jobResultEmpty").classList.add("hidden");
+      const card = document.getElementById("jobResultCard");
+      card.classList.remove("hidden");
+
+      document.getElementById("resJobTitle").textContent = result.job;
+      const badge = document.getElementById("resRiskBadge");
+      badge.textContent = result.level;
+      badge.className = `rounded-full px-3 py-1 text-xs font-bold ${result.badgeClass}`;
+
+      const scoreEl = document.getElementById("resRiskScore");
+      scoreEl.textContent = String(result.score);
+      scoreEl.style.color = result.strokeColor;
+
+      const gaugeEl = document.getElementById("resGaugeArc");
+      if (gaugeEl) {
+        const totalArc = 251.33;
+        const pct = Math.max(0, Math.min(100, Number(result.score) || 0)) / 100;
+        gaugeEl.style.stroke = result.strokeColor;
+        gaugeEl.style.strokeDashoffset = String(totalArc * (1 - pct));
+      }
+
+      const metaEl = document.getElementById("resCategoryMeta");
+      if (metaEl) {
+        metaEl.textContent = `${result.category} · ${result.baselineRange}`;
+      }
+
+      const formulaEl = document.getElementById("resFormulaBreakdown");
+      if (formulaEl) {
+        formulaEl.textContent = result.formulaBreakdown;
+      }
+
+      const sourceEl = document.getElementById("resSourceNote");
+      if (sourceEl) {
+        sourceEl.textContent = result.sourceNote;
+      }
+
+      const reasonsEl = document.getElementById("resReasonsList");
+      if (reasonsEl) {
+        reasonsEl.innerHTML = (result.reasons || [])
+          .map((r) => `<li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500"></span><span>${escapeHtml(r)}</span></li>`)
+          .join("");
+      }
+
+      const anglesEl = document.getElementById("resAnglesList");
+      if (anglesEl) {
+        anglesEl.innerHTML = (result.guidingAngles || [])
+          .map((a) => `<li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600"></span><span>${escapeHtml(a)}</span></li>`)
+          .join("");
+      }
+    }
+
+    // Guiding directions data (8 distinct angles & prompts, NOT pre-written standard answers)
+    const EQUIP_DIRECTIONS = {
+      collab: {
+        title: "方向 A：人機協作分工",
+        question: "引導提問：在這份工作裡，哪些重複或資料整理可以讓 AI 幫手做初稿？你會怎樣把關與修改？",
+        starter: "句式提示：我想學會用 AI 協助處理＿＿，但我會親自負責＿＿……"
+      },
+      human: {
+        title: "方向 B：人際與臨場優勢",
+        question: "引導提問：面對真實的人或突發狀況時，為什麼單靠機器不夠？你想鍛鍊哪一種溝通、關懷或應變能力？",
+        starter: "句式提示：這份工作需要與人互動／臨場應變，我打算透過＿＿來提升自己……"
+      },
+      verify: {
+        title: "方向 C：判斷、責任與核實",
+        question: "引導提問：AI 有時會出錯或忽略情境與私隱，在這個行業裡，什麼情況需要由人作判斷並承擔責任？",
+        starter: "句式提示：使用 AI 時不能盲信，我會注意核實＿＿及保護＿＿……"
+      },
+      growth: {
+        title: "方向 D：跨界與持續學習",
+        question: "引導提問：科技不斷改變工作方式，你打算從現在起在學科、興趣或新工具上跨出哪一小步？",
+        starter: "句式提示：面對未來變化，我想保持＿＿，並先從＿＿開始學習……"
+      },
+      problem: {
+        title: "方向 E：拆解模糊問題",
+        question: "引導提問：現實難題往往一開始很模糊，你會怎樣把大問題拆成小步驟，再決定哪一步用 AI、哪一步自己做？",
+        starter: "句式提示：遇到複雜問題時，我想先拆解出＿＿，再由我負責＿＿……"
+      },
+      trust: {
+        title: "方向 F：建立信任與口碑",
+        question: "引導提問：人們為什麼願意信任某位專業人員或店主？你打算用什麼行動建立別人的信任感？",
+        starter: "句式提示：要贏得別人的信任，我認為最重要的是＿＿，我會從＿＿做起……"
+      },
+      creative: {
+        title: "方向 G：原創與生活觀察",
+        question: "引導提問：好點子常來自留心生活細節，你打算從哪些日常經歷、興趣或文化中培養自己的原創想法？",
+        starter: "句式提示：我想多留意＿＿的細節，結合自己的＿＿，做出不一樣的嘗試……"
+      },
+      ethics: {
+        title: "方向 H：私隱、道德與安全底線",
+        question: "引導提問：在工作與生活中使用 AI 時，有哪些底線不能踩（例如個人資料、抄襲或偏見）？你會怎樣提醒自己？",
+        starter: "句式提示：在運用 AI 時，我會守住＿＿的原則，避免＿＿的情況發生……"
+      }
+    };
+
+    // ---------- 5. Engagement Score Calculation (0 - 100) ----------
+    function computeEngagementScore(stu) {
+      if (!stu) return 0;
+      let pts = 0;
+      if (stu.work && stu.work.job) pts += 25;
+      if (stu.work && stu.work.equipNote && stu.work.equipNote.trim().length > 0) pts += 20;
+      if ((stu.postCount || 0) > 0) pts += 20;
+      if (stu.society && stu.society.dtIdeate && stu.society.dtIdeate.trim().length > 0) pts += 20;
+      if (stu.reflection && stu.reflection.text && stu.reflection.text.trim().length > 0) pts += 15;
+      return Math.min(100, pts);
+    }
+
+    async function persistStudentProgress(stepLabel) {
+      if (state.role !== "student" || !state.student.studentKey) return;
+      state.student.currentStep = stepLabel || state.student.currentStep || "探索中";
+      const payload = {
+        className: state.student.className || "2A",
+        seat: state.student.seat || "",
+        name: state.student.name || "",
+        group: state.student.group || "",
+        currentStep: state.student.currentStep,
+        work: state.student.work || null,
+        presentQ1: state.student.presentQ1 || null,
+        society: state.student.society || null,
+        reflection: state.student.reflection || null,
+        postCount: state.student.postCount || 0,
+        savedJobs: state.student.savedJobs || [],
+        updatedAt: Date.now()
+      };
+
+      // Immediately reflect latest student record in local map and Present / Teacher views
+      state.allStudentsMap.set(state.student.studentKey, {
+        id: state.student.studentKey,
+        ...payload
+      });
+      renderPresentViews();
+      renderAllTeacherViews();
+
+      if (isCloudConnected && currentUser) {
+        try {
+          await setDoc(doc(getStudentsCollectionRef(), state.student.studentKey), payload, { merge: true });
+        } catch (err) {
+          console.error("Error saving student progress:", err);
+        }
+      } else {
+        fallbackState.students[state.student.studentKey] = payload;
+        saveFallbackState();
+      }
+    }
+
+    async function persistDiscussionPost(postObj) {
+      const id = `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const entry = { id, ...postObj };
+      state.allPosts = [entry, ...state.allPosts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      renderStudentDiscussionFeed();
+      renderPresentViews();
+
+      if (isCloudConnected && currentUser) {
+        try {
+          await addDoc(getPostsCollectionRef(), postObj);
+        } catch (err) {
+          console.error("Error posting discussion:", err);
+        }
+      } else {
+        fallbackState.posts.unshift(entry);
+        saveFallbackState();
+      }
+    }
+
+    // ---------- 6. "Present：大聲說出你的想法" Summary Builder ----------
+    function buildPresentSummaryForGroup(groupKey) {
+      const students = Array.from(state.allStudentsMap.values()).filter(
+        (s) => groupKey === "ALL" || s.group === groupKey
+      );
+      const posts = state.allPosts.filter((p) => groupKey === "ALL" || p.group === groupKey);
+
+      // Collect Q1 ideas: What kinds of jobs are most easily replaced by AI?
+      const q1Items = [];
+      const seenQ1Keys = new Set();
+      students.forEach((s) => {
+        if (s.presentQ1 && (s.presentQ1.job || s.presentQ1.nature)) {
+          const jobPart = s.presentQ1.job ? `工作例子：${s.presentQ1.job}` : "";
+          const naturePart = s.presentQ1.nature ? `工作性質：${s.presentQ1.nature}` : "";
+          const combined = [jobPart, naturePart].filter(Boolean).join("｜");
+          const dedupKey = `pq1_${s.id || s.name}_${combined}`;
+          if (!seenQ1Keys.has(dedupKey)) {
+            seenQ1Keys.add(dedupKey);
+            q1Items.push({
+              group: s.group || state.student.group || "",
+              author: `${s.name || ""}（${s.seat || ""}）`,
+              text: combined,
+              priority: 1
+            });
+          }
+        }
+        if (s.work && s.work.job && Number(s.work.score) >= 55) {
+          const dedupKey = `work_${s.id || s.name}_${s.work.job}`;
+          if (!seenQ1Keys.has(dedupKey)) {
+            seenQ1Keys.add(dedupKey);
+            q1Items.push({
+              group: s.group || state.student.group || "",
+              author: `${s.name || ""}（${s.seat || ""}）`,
+              text: `「${s.work.job}」（估算 ${s.work.score}%）：${s.work.reasons?.[0] || "重複性或標準化任務較多"}`,
+              priority: 2
+            });
+          }
+        }
+      });
+      posts.forEach((p) => {
+        const txt = String(p.content || "");
+        if (
+          txt.includes("取代") ||
+          txt.includes("重複") ||
+          txt.includes("容易") ||
+          txt.includes("數據") ||
+          txt.includes("收銀") ||
+          txt.includes("輸入")
+        ) {
+          const dedupKey = `post_${p.id || p.createdAt}_${txt}`;
+          if (!seenQ1Keys.has(dedupKey)) {
+            seenQ1Keys.add(dedupKey);
+            q1Items.push({
+              group: p.group || "",
+              author: `${p.authorName || ""}（${p.seat || ""}）`,
+              text: `【${p.jobTopic || "討論"}】${txt}`,
+              priority: 3
+            });
+          }
+        }
+      });
+      q1Items.sort((a, b) => (a.priority || 9) - (b.priority || 9));
+
+      // Collect Q2 ideas: What can "we" do so we are not easily replaced?
+      const q2Items = [];
+      const seenQ2Keys = new Set();
+      const seenEquipTexts = new Set();
+      students.forEach((s) => {
+        if (s.work && s.work.equipNote && s.work.equipNote.trim().length > 0) {
+          const cleanEquip = s.work.equipNote.trim();
+          const jobLabel = (s.work.job || "").trim() || "夢想工作";
+          const txt = cleanEquip.startsWith("我想做「")
+            ? cleanEquip
+            : `我想做「${jobLabel}」，我的裝備方法是：${cleanEquip}`;
+          const key = `eq_${s.id || s.name}_${cleanEquip}`;
+          if (!seenQ2Keys.has(key)) {
+            seenQ2Keys.add(key);
+            seenEquipTexts.add(`${s.group || ""}__${s.name || ""}__${cleanEquip}`);
+            q2Items.push({
+              group: s.group || state.student.group || "",
+              author: `${s.name || ""}（${s.seat || ""}）`,
+              text: txt
+            });
+          }
+        }
+      });
+      posts.forEach((p) => {
+        const txt = String(p.content || "").trim();
+        const alreadyInEquip = Array.from(seenEquipTexts).some(
+          (sig) => sig.startsWith(`${p.group || ""}__${p.authorName || ""}__`) && txt.includes(sig.split("__").slice(2).join("__"))
+        );
+        if (alreadyInEquip) return;
+        if (
+          txt.includes("裝備") ||
+          txt.includes("學習") ||
+          txt.includes("溝通") ||
+          txt.includes("創意") ||
+          txt.includes("核實") ||
+          txt.includes("打算") ||
+          txt.includes("可以")
+        ) {
+          const key = `q2p_${p.id || p.createdAt}_${txt}`;
+          if (!seenQ2Keys.has(key)) {
+            seenQ2Keys.add(key);
+            q2Items.push({
+              group: p.group || "",
+              author: `${p.authorName || ""}（${p.seat || ""}）`,
+              text: txt
+            });
+          }
+        }
+      });
+
+      return {
+        studentCount: students.length,
+        postCount: posts.length,
+        q1Items: q1Items.slice(0, 8),
+        q2Items: q2Items.slice(0, 8)
+      };
+    }
+
+    function renderPresentListHtml(items, fallbackPrompt) {
+      if (!items.length) {
+        return `<div class="rounded-xl bg-slate-50 p-4 border border-dashed border-slate-300 text-xs text-slate-500 leading-relaxed">${escapeHtml(fallbackPrompt)}</div>`;
+      }
+      return items
+        .map(
+          (it) => `
+          <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/80 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-bold text-indigo-700">
+              <span>${escapeHtml(it.group)} · ${escapeHtml(it.author)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(it.text)}</p>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderPresentViews() {
+      const groupKey = state.selectedPresentGroup || "ALL";
+      const summary = buildPresentSummaryForGroup(groupKey);
+
+      // Student Present Selector
+      const stuSelector = document.getElementById("presentGroupSelector");
+      if (stuSelector) {
+        stuSelector.innerHTML = ["ALL", ...GROUPS]
+          .map((g) => {
+            const active = groupKey === g;
+            return `<button type="button" data-present-group="${escapeHtml(g)}" class="present-group-btn rounded-full px-3 py-1 text-xs font-bold transition ${
+              active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }">${g === "ALL" ? "全班總結" : escapeHtml(g)}</button>`;
+          })
+          .join("");
+      }
+
+      const badge = document.getElementById("presentActiveSummaryBadge");
+      if (badge) {
+        badge.textContent =
+          groupKey === "ALL"
+            ? `全班已同步 ${summary.studentCount} 位同學 · ${summary.postCount} 則討論`
+            : `${groupKey}：${summary.studentCount} 位同學 · ${summary.postCount} 則討論`;
+      }
+
+      const q1El = document.getElementById("presentQ1Summary");
+      const q2El = document.getElementById("presentQ2Summary");
+      if (q1El) {
+        q1El.innerHTML = renderPresentListHtml(
+          summary.q1Items,
+          "這一組暫時未有記錄，組員可先在「① 未來工作與裝備」或「② 小組討論」寫出你們認為哪類重複或規則化工作較易受 AI 影響，再回來 Present！"
+        );
+      }
+      if (q2El) {
+        q2El.innerHTML = renderPresentListHtml(
+          summary.q2Items,
+          "這一組暫時未有記錄，組員可先填寫「裝備自己」行動或小組討論，再看著這個畫面用 45–60 秒說出你們的辦法！"
+        );
+      }
+
+      // Teacher Present Stage Selector
+      const teaSelector = document.getElementById("teaPresentGroupSelector");
+      if (teaSelector) {
+        teaSelector.innerHTML = ["ALL", ...GROUPS]
+          .map((g) => {
+            const active = groupKey === g;
+            return `<button type="button" data-present-group="${escapeHtml(g)}" class="present-group-btn rounded-full px-3 py-1 text-xs font-bold transition ${
+              active ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }">${g === "ALL" ? "全班總結" : escapeHtml(g)}</button>`;
+          })
+          .join("");
+      }
+
+      const teaQ1 = document.getElementById("teaPresentQ1Box");
+      const teaQ2 = document.getElementById("teaPresentQ2Box");
+      if (teaQ1) {
+        teaQ1.innerHTML = renderPresentListHtml(
+          summary.q1Items,
+          "暫時未有學生提交此項觀點，老師可引導該組口頭舉例（例如：重複輸入資料、固定流程工作）。"
+        );
+      }
+      if (teaQ2) {
+        teaQ2.innerHTML = renderPresentListHtml(
+          summary.q2Items,
+          "暫時未有學生提交此項觀點，老師可引導該組分享「人機協作、溝通關懷、核實判斷或持續學習」的行動。"
+        );
+      }
+    }
+
+    // ---------- 7. Student View Rendering & Interactions ----------
+    function switchStudentTab(tabName) {
+      document.querySelectorAll(".stu-panel").forEach((el) => el.classList.add("hidden"));
+      const targetPanel = document.getElementById(`stuPanel-${tabName}`);
+      if (targetPanel) targetPanel.classList.remove("hidden");
+
+      document.querySelectorAll(".stu-tab-btn").forEach((btn) => {
+        const active = btn.dataset.stuTab === tabName;
+        btn.className = active
+          ? "stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold bg-indigo-600 text-white transition"
+          : "stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+      });
+
+      const stepMap = {
+        work: "① 探索未來工作與裝備",
+        discuss: "② 參與小組討論",
+        present: "③ Present 準備／匯報",
+        society: "④ 構思社會影響與造福社會",
+        records: "⑤ 整理紀錄與反思"
+      };
+      if (state.role === "student" && stepMap[tabName]) {
+        persistStudentProgress(stepMap[tabName]);
+      }
+      if (tabName === "present") {
+        if (!state.selectedPresentGroup || state.selectedPresentGroup === "ALL") {
+          state.selectedPresentGroup = state.student.group || "ALL";
+        }
+        renderPresentViews();
+      }
+      if (tabName === "records") {
+        renderStudentRecordsAndFeed();
+      }
+    }
+
+    function renderStudentDiscussionFeed() {
+      const bar = document.getElementById("stuGroupFilterBar");
+      const list = document.getElementById("stuDiscussList");
+      if (!bar || !list) return;
+
+      const filterOptions = ["ALL", ...GROUPS];
+      bar.innerHTML = filterOptions
+        .map((g) => {
+          const active = state.selectedStuGroupFilter === g;
+          const label = g === "ALL" ? "全班（第1–8組）" : g;
+          return `<button type="button" data-stu-filter="${escapeHtml(g)}" class="stu-filter-btn rounded-full px-3 py-1 text-xs font-bold transition ${
+            active ? "bg-indigo-600 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+          }">${escapeHtml(label)}</button>`;
+        })
+        .join("");
+
+      const filtered =
+        state.selectedStuGroupFilter === "ALL"
+          ? state.allPosts
+          : state.allPosts.filter((p) => p.group === state.selectedStuGroupFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="rounded-2xl bg-white p-6 border border-dashed border-slate-300 text-center text-xs text-slate-500">這一組暫時未有發言，快寫下你們的第一個想法吧！</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered
+        .map(
+          (p) => `
+          <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 border border-indigo-200">${escapeHtml(p.group || "")}</span>
+                <span class="text-xs font-bold text-slate-900">${escapeHtml(p.authorName || "")}（${escapeHtml(p.className || "2A")} · ${escapeHtml(p.seat || "")}）</span>
+              </div>
+              <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">${escapeHtml(p.jobTopic || "未來工作")}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(p.content || "")}</p>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderStudentRecordsAndFeed() {
+      const container = document.getElementById("mySavedJobsList");
+      if (!container) return;
+      const saved = state.student.savedJobs || [];
+      if (!saved.length) {
+        container.innerHTML = `<div class="rounded-xl bg-slate-50 p-4 border border-dashed border-slate-300 text-xs text-slate-500 text-center">你還未儲存夢想工作分析紀錄。去「① 未來工作與裝備」分析並按「儲存此探索紀錄」吧！</div>`;
+        return;
+      }
+      container.innerHTML = saved
+        .map(
+          (item) => `
+          <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/90 space-y-1">
+            <div class="flex items-center justify-between">
+              <strong class="text-sm font-bold text-slate-900">${escapeHtml(item.job)}</strong>
+              <span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-800">參考指數 ${item.score}/100</span>
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(item.level)}</p>
+          </div>`
+        )
+        .join("");
+    }
+
+    // ---------- 7. Teacher View Rendering ----------
+    function renderAllTeacherViews() {
+      if (state.role !== "teacher") return;
+
+      const students = Array.from(state.allStudentsMap.values());
+      const workDoneCount = students.filter((s) => s.work && s.work.job).length;
+      const societyDoneCount = students.filter((s) => s.society && s.society.dtIdeate).length;
+      const reflectionDoneCount = students.filter((s) => s.reflection && s.reflection.text).length;
+
+      document.getElementById("kpiStudents").textContent = String(students.length);
+      document.getElementById("kpiWorkDone").textContent = String(workDoneCount);
+      document.getElementById("kpiPosts").textContent = String(state.allPosts.length);
+      document.getElementById("kpiSocietyDone").textContent = String(societyDoneCount);
+      document.getElementById("kpiReflections").textContent = String(reflectionDoneCount);
+
+      // Group overview bars
+      const barsEl = document.getElementById("teacherGroupBars");
+      barsEl.innerHTML = GROUPS.map((g) => {
+        const gStudents = students.filter((s) => s.group === g);
+        const gPosts = state.allPosts.filter((p) => p.group === g);
+        const gIdeas = gStudents.filter((s) => s.society && s.society.dtIdeate).length;
+        const avgEng = gStudents.length
+          ? Math.round(gStudents.reduce((acc, s) => acc + computeEngagementScore(s), 0) / gStudents.length)
+          : 0;
+
+        return `
+          <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-900">${escapeHtml(g)}</span>
+              <span class="text-xs font-bold text-indigo-700">${gStudents.length} 人登入</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full" style="width: ${avgEng}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>發言 ${gPosts.length} 則</span>
+              <span>造福方案 ${gIdeas} 份</span>
+              <span>平均投入 ${avgEng}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      renderTeacherStudentTable(students);
+      renderTeacherIdeasWall(students);
+      renderPresentViews();
+    }
+
+    function renderTeacherStudentTable(students) {
+      const tbody = document.getElementById("teaStudentTableBody");
+      if (!tbody) return;
+
+      const groupFilter = document.getElementById("teaStudentGroupFilter").value;
+      const searchQuery = (document.getElementById("teaStudentSearch").value || "").trim().toLowerCase();
+
+      const filtered = students
+        .filter((s) => groupFilter === "ALL" || s.group === groupFilter)
+        .filter((s) => {
+          if (!searchQuery) return true;
+          return (
+            String(s.name || "").toLowerCase().includes(searchQuery) ||
+            String(s.seat || "").toLowerCase().includes(searchQuery)
+          );
+        })
+        .sort((a, b) => String(a.seat || "").localeCompare(String(b.seat || ""), "zh-Hant", { numeric: true }));
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">暫時未有符合條件的學生紀錄。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map((s) => {
+          const eng = computeEngagementScore(s);
+          const jobText = s.work && s.work.job ? `${escapeHtml(s.work.job)}（${s.work.score}分）` : `<span class="text-slate-400">未填</span>`;
+          const equipText = s.work && s.work.equipNote ? `<div class="text-[11px] text-teal-700 mt-0.5 truncate max-w-[200px]">裝備：${escapeHtml(s.work.equipNote)}</div>` : "";
+          const socText =
+            s.society && s.society.dtIdeate
+              ? `<span class="inline-block rounded-full bg-teal-50 text-teal-800 border border-teal-200 px-2 py-0.5 font-semibold">已提交</span><div class="text-[11px] text-slate-600 mt-0.5 truncate max-w-[200px]">${escapeHtml(s.society.dtIdeate)}</div>`
+              : `<span class="text-slate-400">未提交</span>`;
+          const refText =
+            s.reflection && s.reflection.text
+              ? `<span class="inline-block rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 px-2 py-0.5 font-semibold">已提交</span>`
+              : `<span class="text-slate-400">未提交</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50/80">
+              <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(s.className || "2A")} · ${escapeHtml(s.seat || "")}</td>
+              <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(s.name || "")}</td>
+              <td class="px-4 py-3 whitespace-nowrap"><span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-semibold text-slate-700">${escapeHtml(s.group || "")}</span></td>
+              <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${escapeHtml(s.currentStep || "已登入")}</td>
+              <td class="px-4 py-3">${jobText}${equipText}</td>
+              <td class="px-4 py-3">${socText}</td>
+              <td class="px-4 py-3 whitespace-nowrap">${refText}</td>
+              <td class="px-4 py-3 text-right font-extrabold text-indigo-700 whitespace-nowrap">${eng}</td>
+            </tr>`;
+        })
+        .join("");
+    }
+
+    function renderTeacherIdeasWall(students) {
+      const filterBar = document.getElementById("teaIdeasGroupFilters");
+      const discFeed = document.getElementById("teaDiscussionFeed");
+      const goodFeed = document.getElementById("teaAiForGoodFeed");
+      if (!filterBar || !discFeed || !goodFeed) return;
+
+      const options = ["ALL", ...GROUPS];
+      filterBar.innerHTML = options
+        .map((g) => {
+          const active = state.selectedTeaIdeasGroupFilter === g;
+          return `<button type="button" data-tea-idea-filter="${escapeHtml(g)}" class="tea-idea-filter-btn rounded-full px-3 py-1 text-xs font-bold transition ${
+            active ? "bg-slate-900 text-white" : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50"
+          }">${g === "ALL" ? "全部組別" : escapeHtml(g)}</button>`;
+        })
+        .join("");
+
+      const posts =
+        state.selectedTeaIdeasGroupFilter === "ALL"
+          ? state.allPosts
+          : state.allPosts.filter((p) => p.group === state.selectedTeaIdeasGroupFilter);
+
+      if (!posts.length) {
+        discFeed.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">暫無小組討論發言。</p>`;
+      } else {
+        discFeed.innerHTML = posts
+          .map(
+            (p) => `
+            <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-200/80 space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-900">${escapeHtml(p.group)} · ${escapeHtml(p.authorName)}（${escapeHtml(p.seat)}）</span>
+                <span class="rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700 border border-indigo-100">${escapeHtml(p.jobTopic)}</span>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(p.content)}</p>
+            </div>`
+          )
+          .join("");
+      }
+
+      const ideas = students
+        .filter((s) => s.society && s.society.dtIdeate)
+        .filter((s) => state.selectedTeaIdeasGroupFilter === "ALL" || s.group === state.selectedTeaIdeasGroupFilter);
+
+      if (!ideas.length) {
+        goodFeed.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">暫無「AI 造福社會」方案提交。</p>`;
+      } else {
+        goodFeed.innerHTML = ideas
+          .map(
+            (s) => `
+            <div class="rounded-xl bg-teal-50/50 p-4 border border-teal-200/80 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-teal-950">${escapeHtml(s.group)} · ${escapeHtml(s.name)}（${escapeHtml(s.seat)}）</span>
+                <span class="text-[11px] font-semibold text-teal-700">設計思維方案</span>
+              </div>
+              <div class="text-xs text-slate-800"><strong class="text-indigo-800">問題：</strong>${escapeHtml(s.society.dtEmpathise || "—")}</div>
+              <div class="text-xs text-slate-800"><strong class="text-teal-800">AI 構思：</strong>${escapeHtml(s.society.dtIdeate || "—")}</div>
+              <div class="text-xs text-slate-600"><strong class="text-slate-700">原型／私隱：</strong>${escapeHtml(s.society.dtPrototype || "—")}｜<strong class="text-slate-700">驗證：</strong>${escapeHtml(s.society.dtTest || "—")}</div>
+            </div>`
+          )
+          .join("");
+      }
+    }
+
+    // ---------- 8. CSV Export & Reset ----------
+    function exportTeacherCsv() {
+      const students = Array.from(state.allStudentsMap.values()).sort((a, b) =>
+        String(a.seat || "").localeCompare(String(b.seat || ""), "zh-Hant", { numeric: true })
+      );
+
+      const headers = [
+        "班別",
+        "學號/座號",
+        "姓名",
+        "組別",
+        "目前進度",
+        "投入指數",
+        "夢想工作",
+        "風險參考分",
+        "裝備自己行動",
+        "社會益處",
+        "潛在危害",
+        "造福社會-問題",
+        "造福社會-AI構思",
+        "造福社會-原型/私隱",
+        "造福社會-驗證",
+        "自檢Q1(工業革命)",
+        "自檢Q2(核心要點)",
+        "課堂反思"
+      ];
+
+      const csvCell = (val) => {
+        const s = String(val ?? "").replace(/"/g, '""');
+        return `"${s}"`;
+      };
+
+      const rows = students.map((s) => [
+        s.className || "2A",
+        s.seat || "",
+        s.name || "",
+        s.group || "",
+        s.currentStep || "",
+        computeEngagementScore(s),
+        s.work?.job || "",
+        s.work?.score ?? "",
+        s.work?.equipNote || "",
+        s.society?.benefit || "",
+        s.society?.harm || "",
+        s.society?.dtEmpathise || "",
+        s.society?.dtIdeate || "",
+        s.society?.dtPrototype || "",
+        s.society?.dtTest || "",
+        s.reflection?.qIndustrial || "",
+        s.reflection?.qCore || "",
+        s.reflection?.text || ""
+      ]);
+
+      const csvContent = "\uFEFF" + [headers, ...rows].map((r) => r.map(csvCell).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `2A_AI與未來工作及社會影響_評估紀錄.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("已匯出 2A 班 CSV 評估報表", "success");
+    }
+
+    async function resetAllClassroomData() {
+      if (isCloudConnected && currentUser) {
+        try {
+          const stuSnap = await getDocs(getStudentsCollectionRef());
+          const postSnap = await getDocs(getPostsCollectionRef());
+          const deletes = [];
+          stuSnap.forEach((d) => deletes.push(deleteDoc(d.ref)));
+          postSnap.forEach((d) => deletes.push(deleteDoc(d.ref)));
+          await Promise.all(deletes);
+          state.allStudentsMap.clear();
+          state.allPosts = [];
+          renderAllTeacherViews();
+          showToast("已清除雲端課堂數據", "success");
+        } catch (err) {
+          console.error("Reset error:", err);
+          showToast("清除數據時發生錯誤", "error");
+        }
+      } else {
+        fallbackState = { students: {}, posts: [] };
+        saveFallbackState();
+        showToast("已清除本機課堂數據", "success");
+      }
+    }
+
+    // ---------- 9. Event Listeners Binding ----------
+    function bindEvents() {
+      // Role switch on login
+      const tabStu = document.getElementById("tabRoleStudent");
+      const tabTea = document.getElementById("tabRoleTeacher");
+      const formStu = document.getElementById("studentLoginForm");
+      const formTea = document.getElementById("teacherLoginForm");
+
+      tabStu.addEventListener("click", () => {
+        tabStu.className = "rounded-xl py-2.5 text-sm font-bold bg-white text-indigo-700 shadow-xs transition";
+        tabTea.className = "rounded-xl py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        formStu.classList.remove("hidden");
+        formTea.classList.add("hidden");
+      });
+
+      tabTea.addEventListener("click", () => {
+        tabTea.className = "rounded-xl py-2.5 text-sm font-bold bg-white text-indigo-700 shadow-xs transition";
+        tabStu.className = "rounded-xl py-2.5 text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+        formTea.classList.remove("hidden");
+        formStu.classList.add("hidden");
+      });
+
+      const btnFillDemoCode = document.getElementById("btnFillDemoCode");
+      if (btnFillDemoCode) {
+        btnFillDemoCode.addEventListener("click", () => {
+          document.getElementById("teacherPasscode").value = TEACHER_PASSCODE;
+        });
+      }
+
+      // Student login
+      formStu.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const className = document.getElementById("stuClass").value.trim() || "2A";
+        const seat = document.getElementById("stuSeat").value.trim();
+        const name = document.getElementById("stuName").value.trim();
+        const group = document.getElementById("stuGroup").value;
+
+        if (!seat || !name || !group) {
+          showToast("請完整填寫座號、姓名及所屬小組", "error");
+          return;
+        }
+
+        const safeKey = `${className}_${seat}_${name}`.replace(/[^a-zA-Z0-9_\-\u4e00-\u9fff]/g, "_");
+        state.role = "student";
+        state.student = {
+          className,
+          seat,
+          name,
+          group,
+          studentKey: safeKey,
+          currentStep: "① 探索未來工作與裝備",
+          work: state.allStudentsMap.get(safeKey)?.work || null,
+          society: state.allStudentsMap.get(safeKey)?.society || null,
+          reflection: state.allStudentsMap.get(safeKey)?.reflection || null,
+          postCount: state.allStudentsMap.get(safeKey)?.postCount || 0,
+          savedJobs: state.allStudentsMap.get(safeKey)?.savedJobs || []
+        };
+
+        document.getElementById("studentIdentityBadge").textContent = `${className} · ${seat}號 ${name}（${group}）`;
+        document.getElementById("discussGroupBadge").textContent = `你的小組：${group}`;
+
+        // Restore any previously saved fields if student re-logged in
+        if (state.student.work?.job) {
+          document.getElementById("dreamJobInput").value = state.student.work.job;
+        }
+        if (state.student.work?.equipNote) {
+          document.getElementById("equippingNoteInput").value = state.student.work.equipNote;
+          document.getElementById("equippingSavedStatus").textContent = "已同步裝備行動：" + state.student.work.equipNote;
+        }
+        if (state.student.society) {
+          document.getElementById("dtEmpathise").value = state.student.society.dtEmpathise || "";
+          document.getElementById("dtIdeate").value = state.student.society.dtIdeate || "";
+          document.getElementById("dtPrototype").value = state.student.society.dtPrototype || "";
+          document.getElementById("dtTest").value = state.student.society.dtTest || "";
+          document.getElementById("societySavedStatus").textContent = "已同步「社會影響與造福社會」卡片";
+        }
+        if (state.student.reflection) {
+          document.getElementById("reflectionTextInput").value = state.student.reflection.text || "";
+          document.getElementById("qIndustrialRev").value = state.student.reflection.qIndustrial || "";
+          document.getElementById("qCoreTakeaway").value = state.student.reflection.qCore || "";
+          document.getElementById("reflectionSavedStatus").textContent = "已提交課堂反思";
+        }
+
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("teacherView").classList.add("hidden");
+        document.getElementById("studentView").classList.remove("hidden");
+        document.getElementById("studentView").classList.add("flex");
+
+        await persistStudentProgress("① 探索未來工作與裝備");
+        renderStudentDiscussionFeed();
+        renderStudentRecordsAndFeed();
+        showToast(`歡迎 ${name}（${group}）進入探索實驗室！`, "success");
+      });
+
+      // Teacher login
+      formTea.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("teacherPasscode").value.trim();
+        if (code !== TEACHER_PASSCODE) {
+          showToast("通行碼不正確（課堂示範碼為 teacher2026）", "error");
+          return;
+        }
+        state.role = "teacher";
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("studentView").classList.add("hidden");
+        document.getElementById("teacherView").classList.remove("hidden");
+        document.getElementById("teacherView").classList.add("flex");
+        renderAllTeacherViews();
+        showToast("已登入老師端實時評估控制台", "success");
+      });
+
+      // Logouts
+      document.getElementById("btnStudentLogout").addEventListener("click", () => {
+        state.role = null;
+        document.getElementById("studentView").classList.add("hidden");
+        document.getElementById("studentView").classList.remove("flex");
+        document.getElementById("loginView").classList.remove("hidden");
+      });
+
+      document.getElementById("btnTeacherLogout").addEventListener("click", () => {
+        state.role = null;
+        document.getElementById("teacherView").classList.add("hidden");
+        document.getElementById("teacherView").classList.remove("flex");
+        document.getElementById("loginView").classList.remove("hidden");
+      });
+
+      // Student top navigation tabs
+      document.querySelectorAll(".stu-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          switchStudentTab(btn.dataset.stuTab);
+        });
+      });
+
+      // Job analysis button, Enter key & dimension dropdown changes
+      document.getElementById("btnAnalyzeJob").addEventListener("click", triggerJobAnalysis);
+      document.getElementById("dreamJobInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          triggerJobAnalysis();
+        }
+      });
+      ["dimRepeat", "dimHuman", "dimCreative"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (sel) {
+          sel.addEventListener("change", () => {
+            if (document.getElementById("dreamJobInput")?.value.trim()) {
+              triggerJobAnalysis();
+            }
+          });
+        }
+      });
+
+      // Sample job chips
+      document.querySelectorAll(".sample-job-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.getElementById("dreamJobInput").value = chip.dataset.sampleJob;
+          triggerJobAnalysis();
+        });
+      });
+
+      // Equipping guiding direction chips (prompts & angles, not direct answers)
+      document.querySelectorAll(".dir-angle-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const info = EQUIP_DIRECTIONS[chip.dataset.dirKey];
+          if (!info) return;
+          const box = document.getElementById("equipDirectionPromptBox");
+          document.getElementById("equipDirectionTitle").textContent = info.title;
+          document.getElementById("equipDirectionQuestion").textContent = info.question;
+          document.getElementById("equipDirectionStarter").textContent = info.starter;
+          box.classList.remove("hidden");
+          document.getElementById("equippingNoteInput").focus();
+        });
+      });
+
+      // Present group selector delegation (both student & teacher)
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".present-group-btn");
+        if (!btn) return;
+        state.selectedPresentGroup = btn.dataset.presentGroup;
+        renderPresentViews();
+      });
+
+      // Save Present Question 1 input (Jobs most easily replaced + job nature)
+      document.getElementById("btnSavePresentQ1").addEventListener("click", async () => {
+        const job = document.getElementById("presentReplacedJobInput").value.trim();
+        const nature = document.getElementById("presentReplacedNatureInput").value.trim();
+        if (!job && !nature) {
+          showToast("請先輸入工作例子或工作性質", "error");
+          return;
+        }
+        if (!state.student.studentKey) {
+          const fallbackKey = `guest_${Date.now()}`;
+          state.student.studentKey = fallbackKey;
+          state.student.className = state.student.className || "2A";
+          state.student.name = state.student.name || "同學";
+          state.student.group = state.student.group || (state.selectedPresentGroup && state.selectedPresentGroup !== "ALL" ? state.selectedPresentGroup : "第1組");
+        }
+        state.student.presentQ1 = {
+          job,
+          nature,
+          updatedAt: Date.now()
+        };
+        if (state.student.group && state.selectedPresentGroup === "ALL") {
+          state.selectedPresentGroup = state.student.group;
+        }
+        document.getElementById("presentQ1SavedStatus").textContent = `已加入匯報總結：${[job, nature].filter(Boolean).join("｜")}`;
+        await persistStudentProgress("③ 已填寫易被替代工作分析");
+        renderPresentViews();
+        showToast("已加入「1. 什麼樣的工作最容易被 AI 替代？」總結！", "success");
+      });
+
+      // Toggle large projection text mode in Present tab
+      document.getElementById("btnToggleStuPresentFocus").addEventListener("click", () => {
+        state.stuPresentLargeMode = !state.stuPresentLargeMode;
+        const q1H = document.getElementById("presentQ1Heading");
+        const q2H = document.getElementById("presentQ2Heading");
+        const q1S = document.getElementById("presentQ1Summary");
+        const q2S = document.getElementById("presentQ2Summary");
+        if (state.stuPresentLargeMode) {
+          q1H.className = "mt-1.5 text-2xl font-extrabold text-slate-900";
+          q2H.className = "mt-1.5 text-2xl font-extrabold text-slate-900";
+          q1S.className = "space-y-3 text-base text-slate-800";
+          q2S.className = "space-y-3 text-base text-slate-800";
+          showToast("已切換為大字投影檢視", "info");
+        } else {
+          q1H.className = "mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900";
+          q2H.className = "mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900";
+          q1S.className = "space-y-3 text-xs sm:text-sm text-slate-700";
+          q2S.className = "space-y-3 text-xs sm:text-sm text-slate-700";
+        }
+      });
+
+      document.getElementById("btnSaveEquipping").addEventListener("click", async () => {
+        const note = document.getElementById("equippingNoteInput").value.trim();
+        if (!note) {
+          showToast("請先寫下或點選你的裝備行動", "error");
+          return;
+        }
+        const currentJob = document.getElementById("dreamJobInput").value.trim() || state.student.work?.job || "未填寫夢想工作";
+        state.student.work = {
+          ...(state.student.work || {}),
+          job: currentJob,
+          score: state.student.work?.score ?? 50,
+          level: state.student.work?.level ?? "待拆解",
+          equipNote: note,
+          updatedAt: Date.now()
+        };
+        document.getElementById("equippingSavedStatus").textContent = "已同步裝備行動：" + note;
+        await persistStudentProgress("① 已填寫裝備行動");
+        showToast("已儲存並同步「裝備自己」行動！", "success");
+      });
+
+      // Save job record & carry to discuss
+      document.getElementById("btnSaveJobRecord").addEventListener("click", async () => {
+        const jobVal = document.getElementById("dreamJobInput")?.value.trim() || "";
+        if (!jobVal) {
+          showToast("請先分析夢想工作", "error");
+          return;
+        }
+        const res = analyzeDreamJob(
+          jobVal,
+          document.getElementById("dimRepeat")?.value || "mid",
+          document.getElementById("dimHuman")?.value || "mid",
+          document.getElementById("dimCreative")?.value || "mid"
+        );
+        state.student.savedJobs = state.student.savedJobs || [];
+        state.student.savedJobs.unshift({
+          job: res.job,
+          score: res.score,
+          level: res.level,
+          savedAt: Date.now()
+        });
+        state.student.savedJobs = state.student.savedJobs.slice(0, 12);
+        await persistStudentProgress("① 已儲存探索紀錄");
+        renderStudentRecordsAndFeed();
+        showToast(`已儲存「${res.job}」到我的紀錄`, "success");
+      });
+
+      document.getElementById("btnCarryToDiscuss").addEventListener("click", () => {
+        const jobVal = document.getElementById("dreamJobInput").value.trim();
+        if (jobVal) {
+          document.getElementById("discussJobInput").value = jobVal;
+        }
+        const equipVal = document.getElementById("equippingNoteInput").value.trim();
+        if (equipVal && !document.getElementById("discussContentInput").value.trim()) {
+          document.getElementById("discussContentInput").value = `我想做「${jobVal || "夢想工作"}」，我的裝備方法是：${equipVal}`;
+          document.getElementById("discussCharCount").textContent = `${document.getElementById("discussContentInput").value.length} / 350`;
+        }
+        switchStudentTab("discuss");
+      });
+
+      // Discussion post & filters
+      document.getElementById("discussContentInput").addEventListener("input", (e) => {
+        document.getElementById("discussCharCount").textContent = `${e.target.value.length} / 350`;
+      });
+
+      document.getElementById("stuGroupFilterBar").addEventListener("click", (e) => {
+        const btn = e.target.closest(".stu-filter-btn");
+        if (!btn) return;
+        state.selectedStuGroupFilter = btn.dataset.stuFilter;
+        renderStudentDiscussionFeed();
+      });
+
+      document.getElementById("btnPostDiscuss").addEventListener("click", async () => {
+        const topic = document.getElementById("discussJobInput").value.trim() || state.student.work?.job || "未來工作與裝備";
+        const content = document.getElementById("discussContentInput").value.trim();
+        if (!content) {
+          showToast("請先輸入你們的看法或裝備點子", "error");
+          return;
+        }
+
+        const postObj = {
+          className: state.student.className,
+          seat: state.student.seat,
+          authorName: state.student.name,
+          group: state.student.group,
+          jobTopic: topic,
+          content,
+          createdAt: Date.now()
+        };
+
+        state.student.postCount = (state.student.postCount || 0) + 1;
+        document.getElementById("discussContentInput").value = "";
+        document.getElementById("discussCharCount").textContent = "0 / 350";
+
+        await persistDiscussionPost(postObj);
+        await persistStudentProgress("② 已在小組發言");
+        showToast("已發佈到小組討論牆！", "success");
+      });
+
+      // Unit 7: AI for Good presets & save
+      const AIG_PRESETS = {
+        elderly: {
+          empathise: "部分長者收到可疑短訊或不明連結時容易緊張或受騙，需要簡單易懂的提醒。",
+          ideate: "設計一個廣東話語音＋大字體小工具，幫長者快速分辨可疑訊息並提示求助途徑。",
+          prototype: "先做簡單對話畫面示範，並清楚列明不會收集長者身份證或銀行密碼。",
+          test: "邀請同學扮演長者測試 5 個常見短訊情境，檢查提示是否清楚準確。"
+        },
+        study: {
+          empathise: "中二同學溫習時遇到難題，有時直接抄答案卻沒真正學會，或不知從哪裡開始。",
+          ideate: "設計「不直接給答案」的溫習小助手，先問提示問題、拆解步驟，再讓學生自己作答。",
+          prototype: "用簡單問答流程測試引導效果，並提醒同學不輸入個人私隱資料。",
+          test: "找組員用真實功課或溫習題目測試，看是否能幫學生自己想出解法。"
+        },
+        eco: {
+          empathise: "小食部或午膳後常出現廢物分類不清的情況，影響回收效率與環境整潔。",
+          ideate: "利用圖像辨識示範提醒哪一類容器可回收、哪一類需清洗，並顯示簡單環保小貼士。",
+          prototype: "建立常見校園垃圾分類對照原型，測試光線與角度對辨識的影響。",
+          test: "在模擬桌面放置數款常見飲品盒與餐具測試準確度，並記錄改進點。"
+        }
+      };
+
+      document.querySelectorAll(".aigood-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = AIG_PRESETS[btn.dataset.aigoodPreset];
+          if (!p) return;
+          document.getElementById("dtEmpathise").value = p.empathise;
+          document.getElementById("dtIdeate").value = p.ideate;
+          document.getElementById("dtPrototype").value = p.prototype;
+          document.getElementById("dtTest").value = p.test;
+          showToast("已帶入靈感主題，可按你們小組想法修改", "info");
+        });
+      });
+
+      document.getElementById("btnSaveSocietyCard").addEventListener("click", async () => {
+        const dtIdeate = document.getElementById("dtIdeate").value.trim();
+        if (!dtIdeate) {
+          showToast("請至少填寫「③ 構思（AI 怎樣幫忙解決）」", "error");
+          return;
+        }
+        state.student.society = {
+          benefit: document.getElementById("socialBenefitSelect").value,
+          benefitDetail: document.getElementById("socialBenefitDetail").value.trim(),
+          harm: document.getElementById("socialHarmSelect").value,
+          safeguard: document.getElementById("socialSafeguardInput").value.trim(),
+          dtEmpathise: document.getElementById("dtEmpathise").value.trim(),
+          dtIdeate,
+          dtPrototype: document.getElementById("dtPrototype").value.trim(),
+          dtTest: document.getElementById("dtTest").value.trim(),
+          updatedAt: Date.now()
+        };
+        document.getElementById("societySavedStatus").textContent = "已同步「社會影響與造福社會」卡片";
+        await persistStudentProgress("③ 已提交造福社會方案");
+        showToast("已儲存並同步到老師端！", "success");
+      });
+
+      // Reflection & Self-check save
+      document.getElementById("btnSaveReflection").addEventListener("click", async () => {
+        const text = document.getElementById("reflectionTextInput").value.trim();
+        const qIndustrial = document.getElementById("qIndustrialRev").value;
+        const qCore = document.getElementById("qCoreTakeaway").value;
+
+        if (!text) {
+          showToast("請先寫出你的課堂反思", "error");
+          return;
+        }
+
+        state.student.reflection = {
+          text,
+          qIndustrial,
+          qCore,
+          updatedAt: Date.now()
+        };
+        document.getElementById("reflectionSavedStatus").textContent = "已提交課堂反思";
+        await persistStudentProgress("④ 已完成課堂反思");
+        showToast("課堂反思已同步至老師端！", "success");
+      });
+
+      // Teacher tabs & filters
+      document.querySelectorAll(".tea-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.teaTab;
+          document.querySelectorAll(".tea-panel").forEach((p) => p.classList.add("hidden"));
+          document.getElementById(`teaPanel-${tab}`).classList.remove("hidden");
+          document.querySelectorAll(".tea-tab-btn").forEach((b) => {
+            const active = b.dataset.teaTab === tab;
+            b.className = active
+              ? "tea-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold bg-teal-500 text-slate-950 transition"
+              : "tea-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition";
+          });
+          renderAllTeacherViews();
+        });
+      });
+
+      document.getElementById("teaStudentGroupFilter").addEventListener("change", () => renderAllTeacherViews());
+      document.getElementById("teaStudentSearch").addEventListener("input", () => renderAllTeacherViews());
+
+      document.getElementById("teaIdeasGroupFilters").addEventListener("click", (e) => {
+        const btn = e.target.closest(".tea-idea-filter-btn");
+        if (!btn) return;
+        state.selectedTeaIdeasGroupFilter = btn.dataset.teaIdeaFilter;
+        renderAllTeacherViews();
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", exportTeacherCsv);
+
+      // Reset modal
+      const resetModal = document.getElementById("resetModal");
+      document.getElementById("btnOpenResetModal").addEventListener("click", () => {
+        resetModal.classList.remove("hidden");
+        resetModal.classList.add("flex");
+      });
+      document.getElementById("btnCancelReset").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+      });
+      document.getElementById("btnConfirmReset").addEventListener("click", async () => {
+        resetModal.classList.add("hidden");
+        resetModal.classList.remove("flex");
+        await resetAllClassroomData();
+      });
+
+      // Firebase config modal
+      const configModal = document.getElementById("configModal");
+      document.getElementById("btnOpenConfigModal").addEventListener("click", () => {
+        configModal.classList.remove("hidden");
+        configModal.classList.add("flex");
+      });
+      document.getElementById("btnCloseConfigModal").addEventListener("click", () => {
+        configModal.classList.add("hidden");
+        configModal.classList.remove("flex");
+      });
+      document.getElementById("btnSaveFirebaseConfig").addEventListener("click", async () => {
+        const raw = document.getElementById("firebaseConfigInput").value.trim();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.apiKey || !parsed.projectId) {
+            showToast("JSON 需包含 apiKey 與 projectId", "error");
+            return;
+          }
+          window.name = `FB_CFG:${JSON.stringify(parsed)}`;
+          configModal.classList.add("hidden");
+          configModal.classList.remove("flex");
+          await initRealtimeBackend();
+          showToast("已套用 Firebase 設定並嘗試連線", "success");
+        } catch (_) {
+          showToast("JSON 格式不正確，請檢查括號與引號", "error");
+        }
+      });
+      document.getElementById("btnClearCustomConfig").addEventListener("click", () => {
+        document.getElementById("firebaseConfigInput").value = "";
+        if (window.name && window.name.startsWith("FB_CFG:")) {
+          window.name = "";
+        }
+        initRealtimeBackend();
+        showToast("已清除自訂 Firebase 設定", "info");
+      });
+    }
+
+    // Boot
+    bindEvents();
+    initRealtimeBackend();
+  </script>
+</body>
+</html>
