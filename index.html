@@ -76,7 +76,7 @@
           <span class="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 border border-teal-200">課室雲端同步設定</span>
           <h3 class="mt-1.5 text-lg font-bold text-slate-900">連接 Firebase 課室資料庫</h3>
           <p class="mt-1 text-xs text-slate-500 leading-relaxed">
-            若環境已注入自動設定則會自動連線；如需在獨立網頁發佈（例如 GitHub Pages / Netlify），可貼上你的 Firebase Config JSON 或按「使用本機即時示範模式」。
+            本網頁已內建專案 <code>ai-future-lab-2a</code> 的雲端設定，開啟後會自動連線；如需替換其他 Firebase 設定，可貼上新的 Config JSON 或清除自訂設定。
           </p>
         </div>
         <button id="btnCloseConfigModal" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="關閉">✕</button>
@@ -277,7 +277,7 @@
         </div>
       </div>
 
-      <!-- 4 Main Tabs in Teaching Sequence -->
+      <!-- 5 Main Tabs in Teaching Sequence -->
       <nav class="mx-auto flex max-w-6xl gap-1 overflow-x-auto thin-scroll px-4 sm:px-6 pb-2" aria-label="學生學習分頁">
         <button data-stu-tab="work" type="button" class="stu-tab-btn shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold bg-indigo-600 text-white transition">
           ① 未來工作與裝備
@@ -551,7 +551,7 @@
           <span id="presentActiveSummaryBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200"></span>
         </div>
 
-        <!-- 3-Step Low-Pressure Speaking Cue Card (Step 2 simplified without "但__較難被取代") -->
+        <!-- 3-Step Low-Pressure Speaking Cue Card -->
         <div class="rounded-2xl bg-amber-50/80 p-4 sm:p-5 border border-amber-200 space-y-2">
           <div class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">45–60 秒組內接力／代表發言提示（免長篇背稿）</div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -681,80 +681,6 @@
                 儲存並同步到老師端
               </button>
             </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- -------- TAB 4: Present：大聲說出你的想法 -------- -->
-      <div id="stuPanel-present" class="stu-panel hidden space-y-6">
-        <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-teal-900 p-5 sm:p-6 text-white shadow-sm">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div class="space-y-1.5 max-w-3xl">
-              <span class="inline-block rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 px-3 py-0.5 text-xs font-bold">
-                課堂匯報專頁 · 投影友善模式
-              </span>
-              <h2 class="text-xl sm:text-2xl font-bold">Present：大聲說出你的想法</h2>
-              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                不用緊張做長篇演講！揀選你們的<strong>組別</strong>（或看<strong>全班總結</strong>），跟著下方<strong>三步口訣</strong>（約 45–60 秒），清楚回應老師的兩條核心問題。
-              </p>
-            </div>
-            <button id="btnToggleStuPresentFocus" type="button" class="shrink-0 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 px-4 py-2 text-xs font-bold text-white transition">
-              切換大字投影檢視
-            </button>
-          </div>
-        </div>
-
-        <!-- Group Selector Bar -->
-        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-          <div id="presentGroupSelector" class="flex flex-wrap gap-1.5"></div>
-          <span id="presentActiveSummaryBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200"></span>
-        </div>
-
-        <!-- 3-Step Low-Pressure Speaking Cue Card -->
-        <div class="rounded-2xl bg-amber-50/80 p-4 sm:p-5 border border-amber-200 space-y-2">
-          <div class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">45–60 秒組內接力／代表發言提示（免長篇背稿）</div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
-              <span class="font-bold text-indigo-700">第 1 步（15秒 · 講觀點）：</span>
-              <span class="text-slate-700">「我們第＿組認為，最容易被 AI 替代的是……的工作。」</span>
-            </div>
-            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
-              <span class="font-bold text-teal-700">第 2 步（15秒 · 講原因／例子）：</span>
-              <span class="text-slate-700">「因為這類工作多數是……，但____較難被取代。」</span>
-            </div>
-            <div class="rounded-xl bg-white p-3 border border-amber-200/80">
-              <span class="font-bold text-amber-800">第 3 步（20秒 · 講行動）：</span>
-              <span class="text-slate-700">「所以『我們』可以做的是……，讓自己不被輕易替代。」</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Two Core Questions Summary Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Question 1 -->
-          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <span class="inline-block rounded-full bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 text-xs font-bold">
-                核心問題 1
-              </span>
-              <h3 id="presentQ1Heading" class="mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900">
-                1. 什麼樣的工作最容易被 AI 替代？
-              </h3>
-            </div>
-            <div id="presentQ1Summary" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
-          </div>
-
-          <!-- Question 2 -->
-          <div class="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
-            <div class="border-b border-slate-100 pb-3">
-              <span class="inline-block rounded-full bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 text-xs font-bold">
-                核心問題 2
-              </span>
-              <h3 id="presentQ2Heading" class="mt-1.5 text-lg sm:text-xl font-extrabold text-slate-900">
-                2. 「我們」可以做些什麼讓自己不被輕易替代？
-              </h3>
-            </div>
-            <div id="presentQ2Summary" class="space-y-3 text-xs sm:text-sm text-slate-700"></div>
           </div>
         </div>
       </div>
@@ -1031,15 +957,40 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ---------- 1. Configuration & Real-Time Sync Layer ----------
-    const CUSTOM_CONFIG_STORAGE_KEY = "HK_S2_IT_AI_LAB_FIREBASE_CONFIG_V1";
-    const FALLBACK_STORAGE_KEY = "HK_S2_IT_AI_LAB_FALLBACK_STATE_V1";
     const TEACHER_PASSCODE = "teacher2026";
     const GROUPS = ["第1組", "第2組", "第3組", "第4組", "第5組", "第6組", "第7組", "第8組"];
 
-    const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "hk-s2-it-ai-lab-2a";
+    // 做法一：直接內建專案 ai-future-lab-2a 的 Firebase 設定，開啟即可自動雲端同步
+    const EMBEDDED_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA9fBw2vi_irX66YfQD1BcgbIPBRzG5BHU",
+      authDomain: "ai-future-lab-2a.firebaseapp.com",
+      databaseURL: "https://ai-future-lab-2a-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ai-future-lab-2a",
+      storageBucket: "ai-future-lab-2a.firebasestorage.app",
+      messagingSenderId: "229466946785",
+      appId: "1:229466946785:web:d6d38b69cd047e97b30ba0",
+      measurementId: "G-CXJMHEJYQV"
+    };
+
+    const appId = typeof __app_id !== "undefined" && __app_id
+      ? __app_id
+      : (EMBEDDED_FIREBASE_CONFIG.projectId || "hk-s2-it-ai-lab-2a");
 
     function resolveFirebaseConfig() {
-      // Priority 0: Shareable config encoded in URL hash (#cfg=...) or query (?cfg=...)
+      // Priority 0: User-saved override in window.name (FB_CFG:...)
+      try {
+        const saved = window.name && window.name.startsWith("FB_CFG:")
+          ? JSON.parse(window.name.slice(7).split("|STATE_JSON:")[0])
+          : null;
+        if (saved && saved.apiKey && saved.projectId) return saved;
+      } catch (_) {}
+
+      // Priority 1: Embedded project config (做法一：打開網頁即自動使用雲端設定)
+      if (EMBEDDED_FIREBASE_CONFIG && EMBEDDED_FIREBASE_CONFIG.apiKey && EMBEDDED_FIREBASE_CONFIG.projectId) {
+        return EMBEDDED_FIREBASE_CONFIG;
+      }
+
+      // Priority 2: Shareable config encoded in URL hash (#cfg=...) or query (?cfg=...)
       try {
         const hashStr = window.location.hash || "";
         const searchParams = new URLSearchParams(window.location.search || "");
@@ -1057,7 +1008,7 @@
         console.warn("Invalid URL cfg parameter:", err);
       }
 
-      // Priority 1: Injected environment config
+      // Priority 3: Injected environment config
       if (typeof __firebase_config !== "undefined" && __firebase_config) {
         try {
           return typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
@@ -1065,13 +1016,6 @@
           console.warn("Invalid injected __firebase_config:", err);
         }
       }
-      // Priority 2: User-saved config in session/window memory or URL/local fallback
-      try {
-        const saved = window.name && window.name.startsWith("FB_CFG:")
-          ? JSON.parse(window.name.slice(7))
-          : null;
-        if (saved && saved.apiKey && saved.projectId) return saved;
-      } catch (_) {}
 
       return null;
     }
@@ -1083,7 +1027,7 @@
     let unsubscribeStudents = null;
     let unsubscribePosts = null;
 
-    // Fallback in-memory + BroadcastChannel / window.name sync if no Firebase config is present
+    // Fallback in-memory + BroadcastChannel / window.name sync if offline or unconfigured
     const fallbackChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(appId + "_channel") : null;
     let fallbackState = {
       students: {},
@@ -1198,6 +1142,7 @@
             },
             (err) => {
               console.warn("Firestore students listener error:", err);
+              showToast("雲端讀取受限，請檢查 Firestore 規則與匿名登入", "error");
             }
           );
 
@@ -1220,6 +1165,7 @@
           return;
         } catch (err) {
           console.warn("Firebase init failed, falling back to local/cross-tab sync:", err);
+          showToast("未能連線 Firebase 雲端，已切換本機即時同步", "info");
         }
       }
 
@@ -1257,10 +1203,10 @@
 
     function saveFallbackState() {
       try {
-        const prefix = window.name && window.name.startsWith("FB_CFG:")
-          ? window.name.slice(0, window.name.indexOf("|STATE_JSON:") > -1 ? window.name.indexOf("|STATE_JSON:") : undefined)
+        const cfgPart = window.name && window.name.startsWith("FB_CFG:")
+          ? window.name.split("|STATE_JSON:")[0]
           : "";
-        window.name = `${prefix}|STATE_JSON:${JSON.stringify(fallbackState)}`;
+        window.name = `${cfgPart}|STATE_JSON:${JSON.stringify(fallbackState)}`;
       } catch (_) {}
       if (fallbackChannel) {
         fallbackChannel.postMessage({ type: "SYNC", payload: fallbackState });
@@ -1279,9 +1225,10 @@
         group: "",
         studentKey: "",
         currentStep: "登入中",
-        work: null, // { job, score, level, reasons, advice, equipNote, updatedAt }
-        society: null, // { benefit, benefitDetail, harm, safeguard, dtEmpathise, dtIdeate, dtPrototype, dtTest, updatedAt }
-        reflection: null, // { text, qIndustrial, qCore, updatedAt }
+        work: null,
+        presentQ1: null,
+        society: null,
+        reflection: null,
         postCount: 0,
         savedJobs: []
       },
@@ -1295,11 +1242,6 @@
     };
 
     // ---------- 4. Evidence-Based Dream Job Automation % & Task Breakdown ----------
-    // Grounded in published labor/automation research themes (e.g., World Economic Forum Future of Jobs
-    // & occupational task-content studies): routine/codifiable/repetitive tasks face higher automation
-    // exposure, whereas unstructured physical environments, interpersonal care/empathy, and high-stakes
-    // judgment/creativity show lower immediate full-job replacement.
-    // All percentages are structured classroom estimation references, NOT deterministic predictions.
     const JOB_PROFILES = [
       {
         keywords: ["資料輸入", "打字", "錄入", "文員", "校對", "抄寫"],
@@ -1321,7 +1263,7 @@
         sourceNote: "參考零售與金融服務自動化趨勢：標準查詢、固定流程交易與常見問答逐步由自助機、網上系統或 AI 客服分擔。",
         baseScore: 66,
         highTask: "標準查詢、固定步驟交易或重複性回覆，流程清晰、易於自動化。",
-        humanTask: "遇到情緒激動、長者操作困難或複雜個案時，真人的耐心倾聽與靈活處理仍不可少。",
+        humanTask: "遇到情緒激動、長者操作困難或複雜個案時，真人的耐心傾聽與靈活處理仍不可少。",
         guidingAngles: [
           "【人際溫度切入】當顧客遇到突發狀況或不懂使用自助機時，你打算怎樣用溝通與耐心幫到他們？",
           "【技能升級切入】你會學習哪一種數碼工具或專業知識，去處理較複雜的服務問題？"
@@ -1558,7 +1500,6 @@
       }
     }
 
-    // Guiding directions data (8 distinct angles & prompts, NOT pre-written standard answers)
     const EQUIP_DIRECTIONS = {
       collab: {
         title: "方向 A：人機協作分工",
@@ -1632,7 +1573,6 @@
         updatedAt: Date.now()
       };
 
-      // Immediately reflect latest student record in local map and Present / Teacher views
       state.allStudentsMap.set(state.student.studentKey, {
         id: state.student.studentKey,
         ...payload
@@ -1645,6 +1585,7 @@
           await setDoc(doc(getStudentsCollectionRef(), state.student.studentKey), payload, { merge: true });
         } catch (err) {
           console.error("Error saving student progress:", err);
+          showToast("雲端儲存失敗，請檢查 Firestore 權限", "error");
         }
       } else {
         fallbackState.students[state.student.studentKey] = payload;
@@ -1664,6 +1605,7 @@
           await addDoc(getPostsCollectionRef(), postObj);
         } catch (err) {
           console.error("Error posting discussion:", err);
+          showToast("雲端發佈失敗，請檢查 Firestore 權限", "error");
         }
       } else {
         fallbackState.posts.unshift(entry);
@@ -1678,7 +1620,6 @@
       );
       const posts = state.allPosts.filter((p) => groupKey === "ALL" || p.group === groupKey);
 
-      // Collect Q1 ideas: What kinds of jobs are most easily replaced by AI?
       const q1Items = [];
       const seenQ1Keys = new Set();
       students.forEach((s) => {
@@ -1734,7 +1675,6 @@
       });
       q1Items.sort((a, b) => (a.priority || 9) - (b.priority || 9));
 
-      // Collect Q2 ideas: What can "we" do so we are not easily replaced?
       const q2Items = [];
       const seenQ2Keys = new Set();
       const seenEquipTexts = new Set();
@@ -1813,7 +1753,6 @@
       const groupKey = state.selectedPresentGroup || "ALL";
       const summary = buildPresentSummaryForGroup(groupKey);
 
-      // Student Present Selector
       const stuSelector = document.getElementById("presentGroupSelector");
       if (stuSelector) {
         stuSelector.innerHTML = ["ALL", ...GROUPS]
@@ -1849,7 +1788,6 @@
         );
       }
 
-      // Teacher Present Stage Selector
       const teaSelector = document.getElementById("teaPresentGroupSelector");
       if (teaSelector) {
         teaSelector.innerHTML = ["ALL", ...GROUPS]
@@ -1977,7 +1915,7 @@
         .join("");
     }
 
-    // ---------- 7. Teacher View Rendering ----------
+    // ---------- 8. Teacher View Rendering ----------
     function renderAllTeacherViews() {
       if (state.role !== "teacher") return;
 
@@ -1992,7 +1930,6 @@
       document.getElementById("kpiSocietyDone").textContent = String(societyDoneCount);
       document.getElementById("kpiReflections").textContent = String(reflectionDoneCount);
 
-      // Group overview bars
       const barsEl = document.getElementById("teacherGroupBars");
       barsEl.innerHTML = GROUPS.map((g) => {
         const gStudents = students.filter((s) => s.group === g);
@@ -2138,7 +2075,7 @@
       }
     }
 
-    // ---------- 8. CSV Export & Reset ----------
+    // ---------- 9. CSV Export & Reset ----------
     function exportTeacherCsv() {
       const students = Array.from(state.allStudentsMap.values()).sort((a, b) =>
         String(a.seat || "").localeCompare(String(b.seat || ""), "zh-Hant", { numeric: true })
@@ -2191,7 +2128,8 @@
         s.reflection?.text || ""
       ]);
 
-      const csvContent = "\uFEFF" + [headers, ...rows].map((r) => r.map(csvCell).join(",")).join("\n");
+      const csvContent = "﻿" + [headers, ...rows].map((r) => r.map(csvCell).join(",")).join("
+");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -2228,9 +2166,8 @@
       }
     }
 
-    // ---------- 9. Event Listeners Binding ----------
+    // ---------- 10. Event Listeners Binding ----------
     function bindEvents() {
-      // Role switch on login
       const tabStu = document.getElementById("tabRoleStudent");
       const tabTea = document.getElementById("tabRoleTeacher");
       const formStu = document.getElementById("studentLoginForm");
@@ -2250,14 +2187,6 @@
         formStu.classList.add("hidden");
       });
 
-      const btnFillDemoCode = document.getElementById("btnFillDemoCode");
-      if (btnFillDemoCode) {
-        btnFillDemoCode.addEventListener("click", () => {
-          document.getElementById("teacherPasscode").value = TEACHER_PASSCODE;
-        });
-      }
-
-      // Student login
       formStu.addEventListener("submit", async (e) => {
         e.preventDefault();
         const className = document.getElementById("stuClass").value.trim() || "2A";
@@ -2270,7 +2199,7 @@
           return;
         }
 
-        const safeKey = `${className}_${seat}_${name}`.replace(/[^a-zA-Z0-9_\-\u4e00-\u9fff]/g, "_");
+        const safeKey = `${className}_${seat}_${name}`.replace(/[^a-zA-Z0-9_\-一-鿿]/g, "_");
         state.role = "student";
         state.student = {
           className,
@@ -2280,6 +2209,7 @@
           studentKey: safeKey,
           currentStep: "① 探索未來工作與裝備",
           work: state.allStudentsMap.get(safeKey)?.work || null,
+          presentQ1: state.allStudentsMap.get(safeKey)?.presentQ1 || null,
           society: state.allStudentsMap.get(safeKey)?.society || null,
           reflection: state.allStudentsMap.get(safeKey)?.reflection || null,
           postCount: state.allStudentsMap.get(safeKey)?.postCount || 0,
@@ -2289,7 +2219,6 @@
         document.getElementById("studentIdentityBadge").textContent = `${className} · ${seat}號 ${name}（${group}）`;
         document.getElementById("discussGroupBadge").textContent = `你的小組：${group}`;
 
-        // Restore any previously saved fields if student re-logged in
         if (state.student.work?.job) {
           document.getElementById("dreamJobInput").value = state.student.work.job;
         }
@@ -2322,7 +2251,6 @@
         showToast(`歡迎 ${name}（${group}）進入探索實驗室！`, "success");
       });
 
-      // Teacher login
       formTea.addEventListener("submit", (e) => {
         e.preventDefault();
         const code = document.getElementById("teacherPasscode").value.trim();
@@ -2339,7 +2267,6 @@
         showToast("已登入老師端實時評估控制台", "success");
       });
 
-      // Logouts
       document.getElementById("btnStudentLogout").addEventListener("click", () => {
         state.role = null;
         document.getElementById("studentView").classList.add("hidden");
@@ -2354,14 +2281,12 @@
         document.getElementById("loginView").classList.remove("hidden");
       });
 
-      // Student top navigation tabs
       document.querySelectorAll(".stu-tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           switchStudentTab(btn.dataset.stuTab);
         });
       });
 
-      // Job analysis button, Enter key & dimension dropdown changes
       document.getElementById("btnAnalyzeJob").addEventListener("click", triggerJobAnalysis);
       document.getElementById("dreamJobInput").addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
@@ -2380,7 +2305,6 @@
         }
       });
 
-      // Sample job chips
       document.querySelectorAll(".sample-job-chip").forEach((chip) => {
         chip.addEventListener("click", () => {
           document.getElementById("dreamJobInput").value = chip.dataset.sampleJob;
@@ -2388,7 +2312,6 @@
         });
       });
 
-      // Equipping guiding direction chips (prompts & angles, not direct answers)
       document.querySelectorAll(".dir-angle-chip").forEach((chip) => {
         chip.addEventListener("click", () => {
           const info = EQUIP_DIRECTIONS[chip.dataset.dirKey];
@@ -2402,7 +2325,6 @@
         });
       });
 
-      // Present group selector delegation (both student & teacher)
       document.addEventListener("click", (e) => {
         const btn = e.target.closest(".present-group-btn");
         if (!btn) return;
@@ -2410,7 +2332,6 @@
         renderPresentViews();
       });
 
-      // Save Present Question 1 input (Jobs most easily replaced + job nature)
       document.getElementById("btnSavePresentQ1").addEventListener("click", async () => {
         const job = document.getElementById("presentReplacedJobInput").value.trim();
         const nature = document.getElementById("presentReplacedNatureInput").value.trim();
@@ -2439,7 +2360,6 @@
         showToast("已加入「1. 什麼樣的工作最容易被 AI 替代？」總結！", "success");
       });
 
-      // Toggle large projection text mode in Present tab
       document.getElementById("btnToggleStuPresentFocus").addEventListener("click", () => {
         state.stuPresentLargeMode = !state.stuPresentLargeMode;
         const q1H = document.getElementById("presentQ1Heading");
@@ -2480,7 +2400,6 @@
         showToast("已儲存並同步「裝備自己」行動！", "success");
       });
 
-      // Save job record & carry to discuss
       document.getElementById("btnSaveJobRecord").addEventListener("click", async () => {
         const jobVal = document.getElementById("dreamJobInput")?.value.trim() || "";
         if (!jobVal) {
@@ -2519,7 +2438,6 @@
         switchStudentTab("discuss");
       });
 
-      // Discussion post & filters
       document.getElementById("discussContentInput").addEventListener("input", (e) => {
         document.getElementById("discussCharCount").textContent = `${e.target.value.length} / 350`;
       });
@@ -2558,7 +2476,6 @@
         showToast("已發佈到小組討論牆！", "success");
       });
 
-      // Unit 7: AI for Good presets & save
       const AIG_PRESETS = {
         elderly: {
           empathise: "部分長者收到可疑短訊或不明連結時容易緊張或受騙，需要簡單易懂的提醒。",
@@ -2610,11 +2527,10 @@
           updatedAt: Date.now()
         };
         document.getElementById("societySavedStatus").textContent = "已同步「社會影響與造福社會」卡片";
-        await persistStudentProgress("③ 已提交造福社會方案");
+        await persistStudentProgress("④ 已提交造福社會方案");
         showToast("已儲存並同步到老師端！", "success");
       });
 
-      // Reflection & Self-check save
       document.getElementById("btnSaveReflection").addEventListener("click", async () => {
         const text = document.getElementById("reflectionTextInput").value.trim();
         const qIndustrial = document.getElementById("qIndustrialRev").value;
@@ -2632,11 +2548,10 @@
           updatedAt: Date.now()
         };
         document.getElementById("reflectionSavedStatus").textContent = "已提交課堂反思";
-        await persistStudentProgress("④ 已完成課堂反思");
+        await persistStudentProgress("⑤ 已完成課堂反思");
         showToast("課堂反思已同步至老師端！", "success");
       });
 
-      // Teacher tabs & filters
       document.querySelectorAll(".tea-tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const tab = btn.dataset.teaTab;
@@ -2664,7 +2579,6 @@
 
       document.getElementById("btnExportCsv").addEventListener("click", exportTeacherCsv);
 
-      // Reset modal
       const resetModal = document.getElementById("resetModal");
       document.getElementById("btnOpenResetModal").addEventListener("click", () => {
         resetModal.classList.remove("hidden");
@@ -2680,7 +2594,6 @@
         await resetAllClassroomData();
       });
 
-      // Firebase config modal
       const configModal = document.getElementById("configModal");
       document.getElementById("btnOpenConfigModal").addEventListener("click", () => {
         configModal.classList.remove("hidden");
@@ -2698,11 +2611,14 @@
             showToast("JSON 需包含 apiKey 與 projectId", "error");
             return;
           }
-          window.name = `FB_CFG:${JSON.stringify(parsed)}`;
+          const statePart = window.name && window.name.includes("|STATE_JSON:")
+            ? window.name.slice(window.name.indexOf("|STATE_JSON:"))
+            : "";
+          window.name = `FB_CFG:${JSON.stringify(parsed)}${statePart}`;
           configModal.classList.add("hidden");
           configModal.classList.remove("flex");
           await initRealtimeBackend();
-          showToast("已套用 Firebase 設定並嘗試連線", "success");
+          showToast("已套用自訂 Firebase 設定並嘗試連線", "success");
         } catch (_) {
           showToast("JSON 格式不正確，請檢查括號與引號", "error");
         }
@@ -2710,10 +2626,13 @@
       document.getElementById("btnClearCustomConfig").addEventListener("click", () => {
         document.getElementById("firebaseConfigInput").value = "";
         if (window.name && window.name.startsWith("FB_CFG:")) {
-          window.name = "";
+          const statePart = window.name.includes("|STATE_JSON:")
+            ? window.name.slice(window.name.indexOf("|STATE_JSON:"))
+            : "";
+          window.name = statePart;
         }
         initRealtimeBackend();
-        showToast("已清除自訂 Firebase 設定", "info");
+        showToast("已清除自訂設定，恢復內建專案同步", "info");
       });
     }
 
